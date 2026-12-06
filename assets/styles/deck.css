@@ -213,7 +213,16 @@ html, body {
 @keyframes hint-out { to { opacity: 0; } }
 
 /* ------------------------------------------------------- touch screens */
-/* Swipe navigation is in deck.js; these buttons and the rotate tip appear only on touch screens. */
+/* Phones keep the font sizes the slides were designed with (iOS enlarges text in landscape otherwise).
+   Double-tap zoom and pull-to-refresh are off so quick taps and swipes are not misread; pinch zoom still works. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+
+/* Swipe navigation is in deck.js; these buttons and the tip appear only on touch screens. */
 .touch-nav, .rotate-tip { display: none; }
 
 @media (hover: none) and (pointer: coarse) {
@@ -227,24 +236,26 @@ html, body {
     gap: 6px;
   }
   .touch-nav button {
-    width: 36px;
-    height: 36px;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
     border: 1px solid var(--rule);
     border-radius: 50%;
-    background: rgba(245, 243, 238, 0.85);
+    background: rgba(245, 243, 238, 0.88);
     color: var(--ink-2);
-    font-size: 19px;
-    line-height: 1;
-    opacity: 0.75;
     padding: 0;
+    opacity: 0.8;
     -webkit-tap-highlight-color: transparent;
   }
-  .touch-nav button:active { background: var(--paper-2); }
-  .outline { padding: 24px 0 72px; }
+  .touch-nav button:active { background: var(--paper-3); }
+  .touch-nav .only-portrait { display: none; }
+  .outline { padding: max(24px, env(safe-area-inset-top)) max(0px, env(safe-area-inset-right)) 80px max(0px, env(safe-area-inset-left)); }
   .outline li button { grid-template-columns: 64px 1fr auto; font-size: 15px; padding: 12px 4px; }
 }
 
 @media (hover: none) and (pointer: coarse) and (orientation: portrait) {
+  .touch-nav .only-portrait { display: grid; }
   .rotate-tip {
     display: block;
     position: fixed;
@@ -253,9 +264,20 @@ html, body {
     bottom: calc(90px + env(safe-area-inset-bottom));
     padding: 0 16px;
     text-align: center;
-    font-size: 12px;
-    line-height: 1.4;
+    font-size: 13px;
+    line-height: 1.5;
     color: var(--ink-3);
     pointer-events: none;
   }
+
+  /* Landscape view: the slide is turned 90 degrees, so the buttons go to the reader's bottom-right
+     (the screen's bottom-left), stacked, with their icons turned too. */
+  .is-rotated .rotate-tip { display: none; }
+  .is-rotated .touch-nav {
+    right: auto;
+    left: max(10px, env(safe-area-inset-left));
+    flex-direction: column;
+  }
+  .is-rotated .touch-nav svg { transform: rotate(90deg); }
+  .is-rotated .touch-nav [data-rotate] { background: var(--ink); color: var(--paper); opacity: 1; }
 }

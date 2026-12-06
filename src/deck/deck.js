@@ -30,7 +30,10 @@ export class Deck {
     this.index = -1;
     this.cleanup = null;
 
+    this.rotated = sessionStorage.getItem('deck:rotated') === '1';
     window.addEventListener('resize', () => this.fit());
+    // iOS reports the new size a moment after the rotation event, so fit again once it has settled.
+    window.addEventListener('orientationchange', () => setTimeout(() => this.fit(), 300));
     window.addEventListener('keydown', (e) => this.onKey(e));
     window.addEventListener('hashchange', () => this.show(this.indexFromHash()));
     this.buildOutline(sections);
@@ -45,15 +48,41 @@ export class Deck {
   }
 
   fit() {
-    const aspect = window.innerWidth / window.innerHeight;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    // Landscape view: on a portrait phone (e.g. rotation lock on) the slide is turned 90 degrees to fill the screen.
+    const rotated = this.rotated && vh > vw;
+    const availW = rotated ? vh : vw;
+    const availH = rotated ? vw : vh;
+    const aspect = availW / availH;
     const width = Math.round(Math.min(MAX_W, Math.max(MIN_W, STAGE_H * aspect)));
-    const height = Math.max(STAGE_H, Math.round(width / aspect));
-    const scale = Math.min(window.innerWidth / width, window.innerHeight / height);
+    // Taller than 4:3 (portrait phones, foldables, tablets upright): keep a 4:3 slide and centre it,
+    // instead of stretching the slide into a tall page with a gap between content and footer.
+    const height = Math.max(STAGE_H, Math.min(Math.round(width / aspect), Math.round(width * 0.75)));
+    const scale = Math.min(availW / width, availH / height);
     this.scale = scale;
+    this.isRotated = rotated;
+    document.documentElement.classList.toggle('is-rotated', rotated);
     this.stage.style.width = `${width}px`;
     this.stage.style.height = `${height}px`;
-    this.stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
+    this.stage.style.transform = `translate(-50%, -50%)${rotated ? ' rotate(90deg)' : ''} scale(${scale})`;
     window.dispatchEvent(new CustomEvent('deck:scale', { detail: scale }));
+  }
+
+  /** Portrait phones: turn the slide 90 degrees (for phones with rotation lock on). */
+  toggleRotation(on = !this.rotated) {
+    this.rotated = on;
+    sessionStorage.setItem('deck:rotated', on ? '1' : '0');
+    this.fit();
+  }
+
+  /** Android and tablets: full screen, and keep the screen in landscape while in full screen. */
+  async toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) { await document.exitFullscreen(); return; }
+      await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+      await screen.orientation?.lock?.('landscape');
+    } catch { /* not supported (e.g. iPhone Safari): ignore */ }
   }
 
   go(delta) {
@@ -152,8 +181,11 @@ export class Deck {
     window.addEventListener('touchend', (e) => {
       if (!start) return;
       const t = e.changedTouches[0];
-      const dx = t.clientX - start.x;
-      const dy = t.clientY - start.y;
+      const sx = t.clientX - start.x;
+      const sy = t.clientY - start.y;
+      // In the rotated view the slide's x axis points down the screen.
+      const dx = this.isRotated ? sy : sx;
+      const dy = this.isRotated ? sx : sy;
       const quick = Date.now() - start.time < 800;
       start = null;
       if (quick && Math.abs(dx) > 45 && Math.abs(dx) > 1.5 * Math.abs(dy)) this.go(dx < 0 ? 1 : -1);
@@ -161,13 +193,22 @@ export class Deck {
 
     const nav = document.createElement('div');
     nav.className = 'touch-nav';
-    nav.innerHTML = `<button type="button" data-go="-1" aria-label="Previous slide">‹</button>
-      <button type="button" data-menu aria-label="Contents">☰</button>
-      <button type="button" data-go="1" aria-label="Next slide">›</button>`;
+    const icon = (d) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    const canFull = document.fullscreenEnabled && typeof document.documentElement.requestFullscreen === 'function';
+    nav.innerHTML = `<button type="button" data-go="-1" aria-label="Previous slide">${icon('<path d="M15 5l-7 7 7 7"/>')}</button>
+      <button type="button" data-menu aria-label="Contents">${icon('<path d="M4 6h16M4 12h16M4 18h16"/>')}</button>
+      <button type="button" data-rotate class="only-portrait" aria-label="Landscape view">${icon(
+        '<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M8 3h5l-2-2m2 2l-2 2"/>')}</button>
+      ${canFull ? `<button type="button" data-full aria-label="Full screen">${icon(
+        '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')}</button>` : ''}
+      <button type="button" data-go="1" aria-label="Next slide">${icon('<path d="M9 5l7 7-7 7"/>')}</button>`;
     nav.addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b) return;
       if (b.hasAttribute('data-menu')) this.toggleOutline();
+      else if (b.hasAttribute('data-rotate')) this.toggleRotation();
+      else if (b.hasAttribute('data-full')) this.toggleFullscreen();
       else this.go(Number(b.dataset.go));
     });
     document.body.append(nav);
