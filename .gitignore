@@ -15,3 +15,6 @@ README.md
 .vscode/
 .idea/
 __pycache__/
+
+# Exported PDF (large; kept local)
+export/

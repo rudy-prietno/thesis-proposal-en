@@ -34,6 +34,7 @@ export class Deck {
     window.addEventListener('keydown', (e) => this.onKey(e));
     window.addEventListener('hashchange', () => this.show(this.indexFromHash()));
     this.buildOutline(sections);
+    this.bindTouch();
     this.fit();
     this.show(this.indexFromHash());
   }
@@ -134,6 +135,44 @@ export class Deck {
     }
   }
 
+  /**
+   * Phones and tablets: swipe left/right to change slide, plus on-screen buttons (shown only on touch screens).
+   * A swipe that starts on an interactive control (slider, 3D view, button, menu) is left to that control.
+   */
+  bindTouch() {
+    const IGNORE = 'input, select, textarea, button, canvas, a, .outline, .player, [data-noswipe]';
+    let start = null;
+    window.addEventListener('touchstart', (e) => {
+      start = null;
+      if (e.touches.length !== 1 || e.target.closest?.(IGNORE)) return;
+      if (window.visualViewport && window.visualViewport.scale > 1.05) return; // zoomed in: let the user pan
+      const t = e.touches[0];
+      start = { x: t.clientX, y: t.clientY, time: Date.now() };
+    }, { passive: true });
+    window.addEventListener('touchend', (e) => {
+      if (!start) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - start.x;
+      const dy = t.clientY - start.y;
+      const quick = Date.now() - start.time < 800;
+      start = null;
+      if (quick && Math.abs(dx) > 45 && Math.abs(dx) > 1.5 * Math.abs(dy)) this.go(dx < 0 ? 1 : -1);
+    }, { passive: true });
+
+    const nav = document.createElement('div');
+    nav.className = 'touch-nav';
+    nav.innerHTML = `<button type="button" data-go="-1" aria-label="Previous slide">‹</button>
+      <button type="button" data-menu aria-label="Contents">☰</button>
+      <button type="button" data-go="1" aria-label="Next slide">›</button>`;
+    nav.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      if (b.hasAttribute('data-menu')) this.toggleOutline();
+      else this.go(Number(b.dataset.go));
+    });
+    document.body.append(nav);
+  }
+
   buildOutline(sections) {
     const first = new Map();
     this.pages.forEach(({ section }, i) => { if (!first.has(section.number)) first.set(section.number, i); });
@@ -144,7 +183,7 @@ export class Deck {
         <span class="o-page">${page + 1}</span></button></li>`;
     });
     this.outlineEl.innerHTML = `<div class="outline__inner"><h2>Contents</h2>
-      <p>Click to jump. Press <kbd>O</kbd> or <kbd>Esc</kbd> to close.</p><ol>${rows.join('')}</ol></div>`;
+      <p>Click (or tap) to jump. Press <kbd>O</kbd> or <kbd>Esc</kbd> to close.</p><ol>${rows.join('')}</ol></div>`;
     this.outlineEl.addEventListener('click', (e) => {
       const button = e.target.closest('button[data-page]');
       if (button) { this.show(Number(button.dataset.page)); this.toggleOutline(false); }
