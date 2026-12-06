@@ -1,0 +1,97 @@
+// Orders and controls shared by the Stage 1 slides (8.1.1.x playback and the q comparison):
+// the teaching orders, the customer list, the order / recursion / η controls and small formatters.
+
+import instance from '../data/demo-instance.js';
+import { parsePackingInputs, makeItem } from '../engine/packing.js';
+
+export const { units, catalog } = parsePackingInputs(instance);
+export const products = new Map(instance.products.map((p) => [p.id, p]));
+export const customers = [...new Set(units.map((u) => u.customer))].sort();
+export const productOf = (item) => item.id.split(':')[1];
+
+/**
+ * Teaching orders, each one customer. `lines` are [product, quantity].
+ * DEMO5: five ambient products. Without recursion only AMB-S is offered so the EP steps stay in one small carton.
+ * DEMO7: seven products (ten units), two of them refrigerated, so the whole order is packed in COLD types.
+ */
+export const DEMOS = [
+  { id: 'DEMO5', label: 'Example · 5 pharmaceutical products', carton: 'AMB-S',
+    lines: [['P269', 1], ['P101', 1], ['P075', 1], ['P301', 1], ['P259', 1]] },
+  { id: 'DEMO7', label: 'Example · 7 pharmaceutical products, 2 refrigerated',
+    lines: [['P283', 2], ['P245', 2], ['P301', 1], ['P029', 1], ['P259', 1], ['P305', 2], ['P028', 1]] },
+];
+
+/** Units and offered catalog for a teaching order or a customer of the 25-customer instance. */
+export function orderFor(customer, recursive) {
+  const demo = DEMOS.find((d) => d.id === customer);
+  if (!demo) return { items: units.filter((u) => u.customer === customer), cartons: catalog };
+  const items = demo.lines.flatMap(([id, qty], row) => {
+    const p = products.get(id);
+    return Array.from({ length: qty }, (_, j) =>
+      makeItem(`Contoh:${id}:${row + 1}:${j + 1}`, 'Contoh', [p.L, p.W, p.H], p.grams, p.fragile, p.cold));
+  });
+  if (recursive || !demo.carton) return { items, cartons: catalog };
+  return { items, cartons: catalog.filter((c) => c.id === demo.carton),
+    note: `This example uses only ${demo.carton} so that the EP steps are easy to follow.` };
+}
+
+export const etaText = (eta) => eta.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** η is a utilisation share in [0, 1]; an empty or invalid entry keeps the previous value. */
+export function parseEta(text, fallback) {
+  const v = Number(String(text).replace(',', '.'));
+  return Number.isFinite(v) && text !== '' ? Math.min(1, Math.max(0, v)) : fallback;
+}
+
+/** Order select plus the recursion switch with its η input; `o` holds customer, recursive, eta. */
+export function orderControlsHtml(o, { customer = true, recursion = true } = {}) {
+  const options = [...DEMOS.map((d) => `<option value="${d.id}" ${o.customer === d.id ? 'selected' : ''}>${d.label}</option>`),
+    ...customers.map((id) => {
+      const n = units.filter((u) => u.customer === id).length;
+      return `<option value="${id}" ${id === o.customer ? 'selected' : ''}>${id} · ${n} units</option>`;
+    })].join('');
+  return [
+    customer && `<label class="field">Order <select name="customer">${options}</select></label>`,
+    recursion && `<span class="field"><label class="field"><input type="checkbox" name="recursive" ${o.recursive ? 'checked' : ''}> recursion</label>
+      <label class="field" title="Cardboard volume utilization threshold, 0–1">η =
+      <input type="text" inputmode="decimal" name="eta" value="${o.eta.toFixed(2)}" ${o.recursive ? '' : 'disabled'}></label></span>`,
+  ].filter(Boolean).join('');
+}
+
+/** Apply a change event from orderControlsHtml to `o`; returns true when the order or recursion changed. */
+export function applyOrderControl(o, target, bar) {
+  if (target.name === 'customer') o.customer = target.value;
+  else if (target.name === 'recursive') {
+    o.recursive = target.checked;
+    bar.querySelector('[name=eta]').disabled = !target.checked;
+  } else if (target.name === 'eta') {
+    o.eta = parseEta(target.value, o.eta);
+    target.value = o.eta.toFixed(2);
+  } else return false;
+  return true;
+}
+
+/** "2× AMB-S, AMB-M": carton types in opening order with their counts (anything with a `kind`). */
+export const countKinds = (boxes) => {
+  const counts = new Map();
+  for (const b of boxes) counts.set(b.kind.id, (counts.get(b.kind.id) || 0) + 1);
+  return [...counts].map(([id, n]) => (n > 1 ? `${n}× ${id}` : id)).join(', ');
+};
+
+const innerVolume = (cardboards) => cardboards.reduce((s, c) => s + c.kind.volume, 0);
+
+/**
+ * Pick one q setting for an order. `runs` are packCustomerOrder results listed in the fixed configuration order
+ * (FF-wall, FF-layer, FF-column, BF). Criteria, compared one after another:
+ *   1. every unit packed;
+ *   2. highest carton volume utilisation; the units are the same, so this is the smallest Σ inner volume
+ *      (integer mm³, compared exactly);
+ *   3. still equal: the earlier setting in the fixed order.
+ * Returns the winner index and the indices that tie with it on criteria 1–2.
+ */
+export function recommendSetting(runs) {
+  const keys = runs.map((r, i) => [r.complete ? 0 : 1, r.complete ? innerVolume(r.cardboards) : Infinity, i]);
+  const best = keys.reduce((a, b) => (b[0] < a[0] || (b[0] === a[0] && b[1] < a[1]) ? b : a));
+  const tied = keys.filter((k) => k[0] === best[0] && k[1] === best[1]).map((k) => k[2]);
+  return { index: best[2], tied, complete: best[0] === 0 };
+}

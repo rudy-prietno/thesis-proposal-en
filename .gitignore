@@ -1,0 +1,17 @@
+# Only the files the browser needs are published:
+#   index.html, .nojekyll, assets/, sections/, src/
+# Everything else stays on this computer.
+
+# Local tools and tests (not needed online)
+tools/
+tests/
+start.command
+README.md
+
+# System and editor files
+.DS_Store
+**/.DS_Store
+*.log
+.vscode/
+.idea/
+__pycache__/
