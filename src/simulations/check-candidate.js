@@ -7,7 +7,7 @@
 import { Viewer3D } from '../viewer/viewer3d.js';
 import { visitColor, STATUS } from '../viewer/palette.js';
 import { alnsSession } from './shared-runs.js';
-import { mountInstancePicker } from './instance-picker.js';
+import { mountAlnsToolbar, vehicleFocus } from './alns-toolbar.js';
 
 const OK = 'ok';
 const BAD = 'bad';
@@ -105,10 +105,11 @@ export function mountCheckCandidate(root, ctx) {
   const $ = (k) => root.querySelector(`[data-k="${k}"]`);
   const viewer = new Viewer3D(root.querySelector('.ckc-3d'), { scale: ctx.scale });
 
-  const draw = (h) => {
+  let framed = null;
+  const draw = (h, loads) => {
     viewer.clear('scene');
     let x = 0; let maxY = 0; let maxZ = 0;
-    for (const load of h.candidateLoads) {
+    for (const load of loads) {
       const visits = load.route.slice(1, -1);
       const order = new Map(visits.map((c, i) => [c, i]));
       const offset = [x, 0, 0];
@@ -126,7 +127,11 @@ export function mountCheckCandidate(root, ctx) {
       maxY = Math.max(maxY, load.vehicle.size[1]);
       maxZ = Math.max(maxZ, load.vehicle.size[2]);
     }
-    if (h.candidateLoads.length) viewer.frame([0, 0, 0], [x - 300, maxY, maxZ], { direction: [0.6, 0.8, 1] });
+    const key = `${h.iteration}|${loads.map((l) => l.vehicle.id).join()}`;
+    if (loads.length && framed !== key) {
+      viewer.frame([0, 0, 0], [x - 300, maxY, maxZ], { direction: [0.6, 0.8, 1] });
+      framed = key;
+    }
   };
 
   const render = (session) => {
@@ -138,10 +143,20 @@ export function mountCheckCandidate(root, ctx) {
     const changed = h.changed.length ? h.changed : Object.keys(h.candidateRoutes ?? {}).filter((v) => h.candidateRoutes[v].length);
     $('vehicle').textContent = changed.join(', ') || '—';
     $('customers').textContent = `${changed.reduce((n, v) => n + (h.candidateRoutes?.[v]?.length ?? 0), 0)} customers`;
-    draw(h);
-    $('note').textContent = h.candidateLoads.length
-      ? 'EP rearranges the cardboard boxes on the changed routes without changing their contents. Color: visit sequence.'
-      : 'EP is not run because the candidate failed before the loading check.';
+    const usedNow = (routes) => Object.keys(routes ?? {}).filter((v) => routes[v].length);
+    const order = new Map([...Object.keys(h.routesBefore), ...Object.keys(h.candidateRoutes ?? {})].sort().map((v, i) => [v, i]));
+    toolbar.setVehicles([...new Set([...usedNow(h.routesBefore), ...usedNow(h.candidateRoutes)])]
+      .sort((a, b) => order.get(a) - order.get(b)));
+    const focus = vehicleFocus();
+    const loads = focus ? h.candidateLoads.filter((l) => l.vehicle.id === focus) : h.candidateLoads;
+    draw(h, loads);
+    $('note').textContent = !h.candidateLoads.length
+      ? 'EP is not run because the candidate failed before the loading check.'
+      : focus && !loads.length
+        ? (h.candidateRoutes?.[focus]?.length
+          ? `The route of ${focus} did not change, so its load is not rearranged.`
+          : `${focus} is no longer used in the candidate solution; its customers moved to other vehicles.`)
+        : 'EP rearranges the cardboard boxes on the changed routes without changing their contents. Color: visit sequence.';
 
     const s = statuses(h);
     const failedLoad = h.candidateLoads.find((l) => l.failed);
@@ -165,9 +180,9 @@ export function mountCheckCandidate(root, ctx) {
     const step = Number(e.target.closest('button')?.dataset.step);
     if (step) alnsSession.setIteration(alnsSession.iteration + step);
   });
+  const toolbar = mountAlnsToolbar(root, { onVehicle: () => render(alnsSession) });
   const off = alnsSession.subscribe(render);
   alnsSession.start(alnsSession.params);
   render(alnsSession);
-  const offPick = mountInstancePicker(root);
-  return () => { off(); offPick(); viewer.dispose(); };
+  return () => { off(); toolbar.dispose(); viewer.dispose(); };
 }

@@ -85,11 +85,13 @@ export class RouteMap {
   /**
    * @param {object} routes   { vehicleId: [customer, ...] }
    * @param {object} [marks]  { served, removed, inserted, current } as Sets/arrays of customer IDs;
-   *                           onlyServed hides every customer that is not on a drawn route
+   *                           onlyServed hides every customer that is not on a drawn route; `only` (customer IDs)
+   *                           hides every customer outside that list
    * @param {object} [ghost]  Optional routes drawn dashed underneath (e.g. the previous plan).
    */
-  draw(routes, { served, removed = [], inserted = [], current = [], onlyServed = false } = {}, ghost = null) {
+  draw(routes, { served, removed = [], inserted = [], current = [], onlyServed = false, only = null } = {}, ghost = null) {
     const servedSet = new Set(served ?? Object.values(routes).flat());
+    if (only) only = new Set(only);
     const sets = { removed: new Set(removed), inserted: new Set(inserted), current: new Set(current) };
     const leg = (a, b, id, cls) => {
       const [x1, y1] = this.pos.get(a);
@@ -111,7 +113,7 @@ export class RouteMap {
     const nodes = [`<g class="depot"><g transform="translate(${dx} ${dy}) scale(${this.depotScale})">${DEPOT_ICON}</g>
       <text x="${dx + lab.x}" y="${dy + lab.y}" text-anchor="${lab.anchor}">Depot</text></g>`];
     for (const c of this.customers) {
-      if (onlyServed && !servedSet.has(c)) continue;
+      if ((onlyServed && !servedSet.has(c)) || (only && !only.has(c))) continue;
       const [x, y] = this.pos.get(c);
       const cls = ['customer', servedSet.has(c) && 'is-served', sets.removed.has(c) && 'is-removed',
         sets.inserted.has(c) && 'is-inserted', sets.current.has(c) && 'is-current'].filter(Boolean).join(' ');

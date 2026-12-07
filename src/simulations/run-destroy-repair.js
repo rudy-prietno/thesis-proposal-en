@@ -6,13 +6,21 @@ import { instanceData } from '../data/instances.js';
 import { DESTROY, REPAIR } from '../engine/alns.js';
 import { RouteMap } from '../widgets/route-map.js';
 import { alnsSession } from './shared-runs.js';
-import { mountInstancePicker } from './instance-picker.js';
+import { mountAlnsToolbar, vehicleFocus } from './alns-toolbar.js';
 
 const BEFORE = '#5b7fa3';
 const CANDIDATE = '#5f8a68';
 
 const count = (routes) => Object.values(routes).reduce((s, r) => s + r.length, 0);
-const used = (routes) => Object.values(routes).filter((r) => r.length).length;
+const usedIds = (routes) => Object.keys(routes).filter((v) => routes[v].length);
+
+/** "4 → 3 · MOTO-AMB-02 released" : vehicles used before destroy and in the candidate. */
+function fleetChange(before, after) {
+  const dropped = before.filter((v) => !after.includes(v));
+  const added = after.filter((v) => !before.includes(v));
+  const parts = [dropped.length && `${dropped.join(', ')} released`, added.length && `${added.join(', ')} added`].filter(Boolean);
+  return `${before.length} → ${after.length}${parts.length ? ` · ${parts.join('; ')}` : ' · unchanged'}`;
+}
 
 const PANELS = [
   ['Before Destroy', 'Current solution', 'rdr-map--before'],
@@ -54,9 +62,11 @@ export function mountRunDestroyRepair(root) {
   const hosts = [...root.querySelectorAll('.rdr-map')];
   let maps = [];
   let mapsOf = null;
+  let fleetOrder = new Map();
   const buildMaps = (key) => { // one route map per panel, rebuilt when another instance is chosen
     const instance = instanceData(key);
     const fleet = instance.vehicles.map((v) => v.id).sort();
+    fleetOrder = new Map(fleet.map((v, i) => [v, i]));
     maps = hosts.map((host, i) => {
       host.innerHTML = '';
       return new RouteMap(host, instance, fleet, { width: 360, height: 300, pad: 16, color: i === 2 ? CANDIDATE : BEFORE });
@@ -82,9 +92,19 @@ export function mountRunDestroyRepair(root) {
     $('destroy').textContent = DESTROY[h.destroy];
     $('repair').textContent = REPAIR[h.repair];
     $('t').textContent = String(t);
-    maps[0].draw(h.routesBefore);
-    maps[1].draw(h.partialRoutes, { removed: h.removed });
-    maps[2].draw(h.candidateRoutes ?? h.partialRoutes, { inserted: h.removed.filter((c) => !failed || h.insertions.some((s) => s.customer === c)) });
+    const after = h.candidateRoutes ?? h.partialRoutes;
+    const usedBefore = usedIds(h.routesBefore);
+    const usedAfter = usedIds(after);
+    const byFleet = (a, b) => fleetOrder.get(a) - fleetOrder.get(b);
+    toolbar.setVehicles([...new Set([...usedBefore, ...usedAfter])].sort(byFleet));
+    // A chosen vehicle: each map shows only its route and the customers it serves before or after this iteration.
+    const focus = vehicleFocus();
+    const pick = (routes) => (focus ? { [focus]: routes[focus] ?? [] } : routes);
+    const only = focus ? [h.routesBefore, h.partialRoutes, after].flatMap((r) => r[focus] ?? []) : null;
+    maps[0].draw(pick(h.routesBefore), { only });
+    maps[1].draw(pick(h.partialRoutes), { removed: h.removed, only });
+    maps[2].draw(pick(after), { only,
+      inserted: h.removed.filter((c) => !failed || h.insertions.some((s) => s.customer === c)) });
 
     $('n0').textContent = `${total} customers`;
     $('d0').textContent = 'All customers are on vehicle routes.';
@@ -101,7 +121,7 @@ export function mountRunDestroyRepair(root) {
     $('repairTitle').textContent = failed ? 'Incomplete reinsertion' : 'Candidate solution with a new visit sequence';
     $('repairRows').innerHTML = `<div><dt>Number of customers in routes</dt><dd>${candidate}</dd></div>
       <div><dt>Number of unassigned customers</dt><dd>${total - candidate}</dd></div>
-      <div><dt>Number of vehicles used</dt><dd>${used(h.candidateRoutes ?? h.partialRoutes)}</dd></div>
+      <div><dt>Vehicles used</dt><dd>${fleetChange(usedBefore.sort(byFleet), usedAfter.sort(byFleet))}</dd></div>
       <div><dt>Feasibility status</dt><dd>${failed ? 'Rejected (score 0)' : 'Not yet checked'}</dd></div>`;
     $('nextTitle').textContent = failed ? 'Candidate solution could not be constructed' : 'Candidate solution successfully constructed';
     $('nextText').textContent = failed
@@ -113,9 +133,9 @@ export function mountRunDestroyRepair(root) {
     const step = Number(e.target.closest('button')?.dataset.step);
     if (step) alnsSession.setIteration(alnsSession.iteration + step);
   });
+  const toolbar = mountAlnsToolbar(root, { onVehicle: () => render(alnsSession) });
   const off = alnsSession.subscribe(render);
   alnsSession.start(alnsSession.params);
-  const offPick = mountInstancePicker(root);
   render(alnsSession);
-  return () => { off(); offPick(); };
+  return () => { off(); toolbar.dispose(); };
 }

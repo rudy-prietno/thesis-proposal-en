@@ -259,3 +259,33 @@
 .veh-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; padding: 3px 7px; }
 .veh-btn i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; }
 .veh-btn.is-on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+/* ------------------------------------------------------------------ ALNS toolbar (8.2.4–8.2.7) */
+/* One compact row under the title rule: label beside its buttons, instance group then vehicle group. */
+.alns-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 34px; }
+.alns-bar__inst { flex: 0 0 auto; }
+.alns-bar .inst-pick--panel { padding: 0; }
+.alns-bar .inst-pick--panel .inst-pick__row { display: flex; align-items: stretch; gap: 6px; }
+.alns-bar .inst-pick--panel .inst-pick__row .label { align-self: center; margin: 0 6px 0 0; }
+.alns-bar .inst-pick--panel .inst-btn { padding: 3px 9px; }
+.alns-bar .inst-btn b { font-size: 12px; }
+.alns-bar .inst-pick--panel .inst-btn small { white-space: nowrap; font-size: 10.5px; }
+.alns-bar__veh { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.alns-bar__veh > .label { margin: 0 6px 0 0; white-space: nowrap; }
+.alns-bar__btns { display: flex; flex-wrap: wrap; gap: 5px; }
+
+/* The toolbar is an extra first grid row on those slides. */
+.rdr:has(> .alns-bar) { grid-template-rows: auto auto auto 1fr auto auto; }
+.ckc:has(> .alns-bar) { grid-template-rows: auto auto auto minmax(0, 1fr) auto; }
+.eva:has(> .alns-bar) { grid-template-rows: auto auto auto auto minmax(0, 1fr) auto; }
+.awa:has(> .alns-bar) { grid-template-rows: auto auto auto auto minmax(0, 1fr) auto auto; }
+:is(.rdr, .ckc, .eva, .awa) > .alns-bar { margin: 0; }
+/* Room for the toolbar: slightly tighter spacing on those slides. */
+:is(.rdr, .ckc, .eva, .awa):has(> .alns-bar) { gap: 6px; }
+:is(.eva, .awa):has(> .alns-bar) .eva-steps > div { padding-block: 3px; }
+.ckc:has(> .alns-bar) .ckc-card { padding-block: 4px 6px; }
+.ckc:has(> .alns-bar) .ckc-table td { padding: 0; line-height: 1.3; }
+/* 8.2.7 weight charts: the plot takes the height left after its legend (aspect kept), so nothing overlaps. */
+.awa-chart > div { display: flex; flex-direction: column; height: 100%; }
+.awa-chart > div > svg { flex: 1 1 0; min-height: 0; height: auto; }
+.awa-chart > div > .view-legend { flex: none; }
