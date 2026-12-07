@@ -55,7 +55,7 @@ export function mountConstructionSim(root, ctx) {
       const visits = routes[vehicleId];
       const load = loadOf(vehicleId, visits);
       drawLoad(viewer, load, visits, step.customer);
-      note.textContent = `${vehicleId}: load rearranged from an empty cargo space (EP, q = FF-wall), door at +X.`;
+      note.textContent = `${vehicleId}: load rearranged from an empty cargo space (EP, μ = FF-wall), door at +X.`;
       panel.innerHTML = priorityHtml(x0, priorities, k - 1) + customerHtml(problem, priorities.get(step.customer), step)
         + probesHtml(problem, step) + summaryHtml(problem, x0, routes);
     };
@@ -96,7 +96,7 @@ function priorityHtml(x0, priorities, current) {
   }).join(' ');
   return `<div class="panel-block"><h3>Priority order (set once)</h3>
     <div style="line-height:1.9">${chips}</div>
-    <p class="tiny">Key: smallest |A<sub>c</sub>| → largest V_c → shortest d<sub>0c</sub>+d<sub>c0</sub> → ID.</p></div>`;
+    <p class="tiny">Key: smallest |A<sub>c</sub>| → largest V<sub>c</sub> → shortest d<sub>0c</sub>+d<sub>c0</sub> → ID.</p></div>`;
 }
 
 function customerHtml(problem, priority, step) {

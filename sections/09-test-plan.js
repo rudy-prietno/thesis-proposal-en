@@ -19,16 +19,16 @@ const KEPT = ['Customers and orders', 'Product and cardboard catalogs', 'Fleet i
 // Rows of the planned comparison table; the hint names the basis of each metric (Metrik Evaluasi, Skenario Pengujian).
 const RESULT_ROWS = [
   ['Number of cardboard boxes (units)', 'cardboard boxes in the profile'],
-  ['Total outer cardboard volume (liters)', m`\sum_b \bar L_b\bar W_b\bar H_b`],
+  ['Total outer cardboard volume (liters)', m`\sum_{b\in\mathcal B}\bar L_b\bar W_b\bar H_b`],
   ['Cardboard volume utilization, PVK (%)', 'product volume ÷ inner cardboard volume'],
   ['Vehicle types and number', 'vehicles used'],
   ['Cargo space utilization, PRM (%)', 'outer cardboard volume ÷ cargo space of the vehicles used'],
-  ['Total distance of all routes (km)', m`\sum_k D(R_k)`],
-  ['Total vehicle fixed cost (Rp)', m`\sum_k c_{k1}`],
-  ['Total variable travel cost (Rp)', m`\sum_k c_{k2}D(R_k)`],
+  ['Total distance of all routes (km)', m`\sum_{k\in K_{\mathrm{pakai}}}D(R_k)`],
+  ['Total vehicle fixed cost (Rp)', m`\sum_{k\in K_{\mathrm{pakai}}}c_{k1}`],
+  ['Total variable travel cost (Rp)', m`\sum_{k\in K_{\mathrm{pakai}}}c_{k2}D(R_k)`],
   ['<b>Total distribution cost (Rp)</b>', m`F(X^\star)`, true],
   ['Feasibility rate, TK (%)', 'feasible runs ÷ planned runs'],
-  ['Computation time (seconds)', 'per stage, monotonic clock'],
+  ['Computation time (seconds)', m`\Delta t_a=t_a^{\mathrm{akhir}}-t_a^{\mathrm{awal}}`],
 ];
 
 export default {
@@ -52,7 +52,7 @@ export default {
           ${flowBox('Data', '210 instances', '75 preliminary + 135 final evaluation; 25, 50, 75 customers')}
           <i></i>${flowBox('Phase A', 'Preliminary test', '15 instances → one (H, L) pair')}
           <i></i>${flowBox('Phase B', 'Final evaluation', 'packing 135 instances · routing 45 instances · seeds 0–4', 'is-key')}
-          <i></i>${flowBox('Check', 'Independent checker', 'X₀ and X* recomputed')}
+          <i></i>${flowBox('Check', 'Independent checker', 'X₀ and X⋆ recomputed')}
           <i></i>${flowBox('Results', 'Metrics and comparisons', 'cost, PVK, PRM, TK, time', 'is-soft')}
         </div>
         <div class="tp-bottom">
@@ -61,7 +61,7 @@ export default {
             <p class="tp-note">Packing and the construction of X₀ involve no random numbers, so running them once per instance and configuration is sufficient.
               Only the ALNS search is repeated with five seeds. Tests run on five parallel worker processes; the time of each
               stage is measured with a monotonic clock inside the process.</p></section>
-          <section><p class="label label--accent">Independent check of X₀ and X*</p>
+          <section><p class="label label--accent">Independent check of X₀ and X⋆</p>
             <ol class="tp-checks">${CHECKS.map((c) => `<li>${c}</li>`).join('')}</ol>
             <p class="tp-note">The checker reads the routes and the position and orientation of every product and cardboard box.
               It then recomputes all constraints and costs without using the search results (Krebs et al., 2023).</p></section>
@@ -77,15 +77,15 @@ export default {
         <div class="tp-two">
           <section>
             <p class="label label--accent">1 · Candidate parameters</p>
-            <table class="tp-table tp-table--grid"><thead><tr><th>Candidate H</th><th>L, λ = 0.1</th><th>L, λ = 0.2</th><th>L, λ = 0.4</th></tr></thead>
+            <table class="tp-table tp-table--grid"><thead><tr><th>Candidate H</th><th>L, ζ = 0.1</th><th>L, ζ = 0.2</th><th>L, ζ = 0.4</th></tr></thead>
               <tbody>${[[250, 25, 50, 100], [500, 50, 100, 200], ['1,000', 100, 200, 400]]
                 .map((r) => `<tr>${r.map((v, i) => (i ? `<td>${v}</td>` : `<th>${v}</th>`)).join('')}</tr>`).join('')}</tbody></table>
-            <p class="tp-note">${m`L=\lceil\lambda H\rceil`} → 3 × 3 = <b>9 candidate pairs</b>. Example (500, 100): at most 500
+            <p class="tp-note">${m`L=\lceil\zeta H\rceil`} → 3 × 3 = <b>9 candidate pairs</b>. Example (500, 100): at most 500
               iterations, stopping early after 100 iterations without improvement.</p>
             <p class="label label--accent">2 · Procedure</p>
             <ul class="tp-list">
               <li><b>15 preliminary instances</b> (indices 001–005 for 25, 50, and 75 customers), separate from the 135 final-evaluation instances.</li>
-              <li>Four q settings at η = 0.7, seeds 0–2.</li>
+              <li>Four μ settings at η = 0.7, seeds 0–2.</li>
               <li>Each H is run for H iterations. All three candidate L values are read from <b>one and the same run history</b>.</li>
               <li>${m`15\times4\times3\times3`} = <b>540 ALNS runs</b> → 1,620 candidate records.</li>
             </ul>
@@ -122,23 +122,23 @@ export default {
             <div class="tp-groups">
               <div><b>Without Stage 1 optimization</b>
                 <p>Reference cardboard profile ${m`P^{\mathrm{acuan}}`}: EP–FF wall (z, x, y), without η recursion, generated once per instance.</p>
-                <p>Used with four loading settings q.</p>
+                <p>Used with four loading settings μ.</p>
                 <em>45 × 4 = 180 pairs · 900 replications</em></div>
               <div class="is-key"><b>With Stage 1 optimization</b>
-                <p>EP packs the products according to ${m`\gamma=(q,\eta)`}: q ∈ {FF-wall, FF-layer, FF-column, BF}, η ∈ {0.5, 0.7, 0.9}.</p>
-                <p>12 configurations, each with its profile ${m`P_\gamma`}.</p>
+                <p>EP packs the products according to ${m`\gamma=(\mu,\eta)`}: μ ∈ {FF-wall, FF-layer, FF-column, BF}, η ∈ {0.5, 0.7, 0.9}.</p>
+                <p>12 configurations, each with its profile ${m`\widehat P_\gamma`}.</p>
                 <em>45 × 12 = 540 pairs · 2,700 replications</em></div>
             </div>
             <p class="tp-total">45 instances (indices 001–015: 15 × 25, 15 × 50, 15 × 75 customers). In total, <b>720 pairs</b> and <b>3,600 ALNS replications</b> (5 seeds per pair).</p>
             <p class="label label--accent">Primary comparison measure</p>
-            ${eq`\mathrm{SR}_{v,\gamma,s}=\frac{F(X^{\star,\mathrm{acuan}}_{v,q,s})-F(X^{\star}_{v,\gamma,s})}{F(X^{\star,\mathrm{acuan}}_{v,q,s})}\times100\%`}
-            <p class="tp-note">Paired on the same instance v, setting q, and seed s. <b>SR &gt; 0</b>: the cost with Stage 1
+            ${eq`\mathrm{SR}_{v,\gamma,\sigma}=\frac{F(X^{\star,\mathrm{acuan}}_{v,\mu,\sigma})-F(X^{\star}_{v,\gamma,\sigma})}{F(X^{\star,\mathrm{acuan}}_{v,\mu,\sigma})}\times100\%`}
+            <p class="tp-note">Paired on the same instance v, setting μ, and seed σ. <b>SR &gt; 0</b>: the cost with Stage 1
               is lower. The <b>median</b> SR per instance is the primary basis; the mean is supplementary.</p>
             <p class="label label--accent">Additional comparisons</p>
             <ul class="tp-list">
-              <li>FF-wall, FF-layer, and FF-column at the same η; BF versus FF-wall at the same η; η variation at the same q (cost at three η values, PVK at five values in Layer 0).</li>
+              <li>FF-wall, FF-layer, and FF-column at the same η; BF versus FF-wall at the same η; η variation at the same μ (cost at three η values, PVK at five values in Layer 0).</li>
               <li>The profile with the highest PVK versus the profile with the lowest median final cost.</li>
-              <li>PB = (F(X₀) − F(X*)) / F(X₀): improvement during ALNS on the same profile.</li>
+              <li>${m`\mathrm{PB}=\frac{F(X_0)-F(X^\star)}{F(X_0)}\times100\%`}: improvement during ALNS on the same profile.</li>
             </ul>
           </section>
           <section class="tp-final__right">

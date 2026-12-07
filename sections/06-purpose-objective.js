@@ -47,7 +47,7 @@ export default {
             <div>
               <h3>Vehicle fixed cost</h3>
               <p class="small">Charged once for each vehicle used and includes one full tank of fuel, with no deduction for remaining fuel.</p>
-              ${eq`c_{k1}=\underbrace{Q_k^{\mathrm{BBM}}\,p_k}_{\text{Fuel cost}}+h_k`}
+              ${eq`m_k^{\mathrm{BBM}}=Q_k^{\mathrm{BBM}}p_k,\qquad c_{k1}=m_k^{\mathrm{BBM}}+h_k`}
             </div>
           </div>
         </div>

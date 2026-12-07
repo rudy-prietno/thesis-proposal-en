@@ -88,7 +88,7 @@ export function mountAdaptiveWeights(root) {
     const H = run.params.iterations;
     const L = run.params.stagnation;
     $('stop').innerHTML = `<div><dt>Number of iterations</dt><dd>${t + 1} / ${H}</dd></div>
-      <div><dt>Iterations without improvement</dt><dd>${h.stagnation} / ${L}</dd></div>`;
+      <div><dt>Iterations without improvement (ν)</dt><dd>${h.stagnation} / ${L}</dd></div>`;
     $('go').textContent = last ? `Stop: ${run.stopReason === 'iteration budget H' ? 'H iterations reached' : 'limit L without improvement'}`
       : `Continue to iteration ${t + 1}`;
     $('go').className = `awa-go ${last ? 'is-stop' : ''}`;

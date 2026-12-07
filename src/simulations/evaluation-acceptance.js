@@ -66,7 +66,7 @@ export function mountEvaluationAcceptance(root) {
     <div class="eva-result">
       <div class="eva-verdict" data-k="verdict"></div>
       <div class="eva-res"><span>Current solution</span><em>${tex(String.raw`F(X_{t+1})`)}</em><b data-k="nextCurrent"></b><small data-k="nextCurrentNote"></small></div>
-      <div class="eva-res"><span>Best solution</span><em>${tex(String.raw`F(X^{*}_{t+1})`)}</em><b data-k="nextBest"></b><small data-k="nextBestNote"></small></div>
+      <div class="eva-res"><span>Best solution</span><em>${tex(String.raw`F(X^{\star}_{t+1})`)}</em><b data-k="nextBest"></b><small data-k="nextBestNote"></small></div>
       <div class="eva-res"><span>Operator score</span><em>${tex(String.raw`\psi_t`)}</em><b data-k="score"></b><small data-k="scoreNote"></small></div>
       <div class="eva-next"><span>→</span><div><b>Adaptive Weight Adjustment</b><small>The score updates the weights of both operators.</small></div></div>
     </div>
@@ -131,7 +131,7 @@ export function mountEvaluationAcceptance(root) {
 
     const ok = h.candidateCost !== null;
     $('costs').innerHTML = `<div><dt>Current solution ${tex('F(X_t)')}</dt><dd>${rupiah(h.currentCostBefore, 2)}</dd></div>
-      <div><dt>Previous best solution ${tex('F(X_t^{*})')}</dt><dd>${rupiah(h.bestCostBefore, 2)}</dd></div>
+      <div><dt>Previous best solution ${tex(String.raw`F(X_t^{\star})`)}</dt><dd>${rupiah(h.bestCostBefore, 2)}</dd></div>
       <div><dt>Candidate solution ${tex(String.raw`F(\widetilde X_t)`)}</dt><dd><b>${ok ? rupiah(h.candidateCost, 2) : 'not computed'}</b></dd></div>`;
     $('delta').innerHTML = ok
       ? tex(String.raw`\begin{aligned}\Delta_t&=F(\widetilde X_t)-F(X_t)\\&=${h.delta < 0 ? '-' : ''}${texNum(Math.abs(h.delta))}\end{aligned}`, true)

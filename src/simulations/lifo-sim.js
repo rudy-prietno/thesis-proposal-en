@@ -86,7 +86,7 @@ function rulesHtml() {
   return `<div class="panel-block"><h3>Loading rules</h3><ol class="steps small">
     <li>Customer groups are loaded in <b>reverse</b> visit sequence.</li>
     <li>Within a group: non-fragile → decreasing outer volume → ID.</li>
-    <li>Placement uses the same q as packing (EP + FF/BF); η is not used.</li>
+    <li>Placement uses the same μ as packing (EP + FF/BF); η is not used.</li>
     <li>After all cardboard boxes are arranged, the unloading sequence is simulated (topological sort).</li></ol></div>`;
 }
 

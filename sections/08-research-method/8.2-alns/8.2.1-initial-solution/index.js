@@ -59,7 +59,7 @@ export default {
             <div class="x0-eqs">
               <div>
                 <p class="label label--accent">Insertion selection criterion</p>
-                ${eq`(k^*,s^*)=\operatorname*{arg\,min}_{(k,s)\in\mathcal I_c(X)}\,(\Delta F,\Delta D,k,s)`}
+                ${eq`(k^*,s^*)=\operatorname*{arg\,min}_{(k,s)\in\mathcal I_c(X)}\,\bigl(\Delta F_{k,s,c},\Delta D_{k,s,c},k,s\bigr)`}
                 <p class="x0-note">Selection priority: smallest added cost, smallest added distance, smallest vehicle
                   ID, then earliest visit position.</p>
               </div>
