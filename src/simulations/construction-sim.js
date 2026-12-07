@@ -21,8 +21,8 @@ export function mountConstructionSim(root, ctx) {
       <div class="busy" style="grid-column:1/-1">Constructing X₀ with EP at every candidate insertion…</div>
     </div>
     <div class="sim__bar"></div>
-    <aside class="sim__panel"></aside></div>`;
-  const panel = root.querySelector('.sim__panel');
+    <aside class="sim__panel"><div class="inst-host"></div><div class="panel-body"></div></aside></div>`;
+  const panel = root.querySelector('.panel-body');
   const busy = root.querySelector('.busy');
   const host3d = root.querySelector('.v3d');
   const note = root.querySelector('.view-note');
@@ -74,7 +74,8 @@ export function mountConstructionSim(root, ctx) {
       const used = Object.keys(routes).filter((v) => routes[v].length).sort((a, b) => order.get(a) - order.get(b));
       const visible = focus && used.includes(focus) ? [focus] : used;
       const pick = (ids) => Object.fromEntries(ids.map((v) => [v, routes[v]]));
-      map.draw(pick(visible), { current: step ? [step.customer] : [] });
+      map.draw(pick(visible), { current: step ? [step.customer] : [],
+        onlyServed: visible.length < used.length });
       bar.hidden = !used.length;
       bar.innerHTML = `<span class="label">Vehicles used</span>${[['', 'All'], ...used.map((v) => [v, v])].map(([id, text]) =>
         `<button class="btn veh-btn${(focus && used.includes(focus) ? focus : '') === id ? ' is-on' : ''}" data-veh="${id}">${id
@@ -127,7 +128,7 @@ export function mountConstructionSim(root, ctx) {
 
   load(alnsSession.params.instance);
   const off = alnsSession.subscribe((session) => { if (session.params.instance !== shown) load(session.params.instance); });
-  const offPick = mountInstancePicker(root);
+  const offPick = mountInstancePicker(root, { host: root.querySelector('.inst-host') });
   return () => { disposed = true; off(); offPick(); player?.dispose(); viewer.dispose(); };
 }
 

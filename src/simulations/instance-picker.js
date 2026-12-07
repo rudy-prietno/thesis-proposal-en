@@ -6,12 +6,15 @@ import { alnsSession } from './shared-runs.js';
 
 const LABEL = 'Instance';
 
-/** Put the picker in the header of the slide that holds `root`; returns a dispose function. */
-export function mountInstancePicker(root) {
-  const head = root.closest('.slide')?.querySelector('.slide__head');
+/**
+ * Put the picker in the header of the slide that holds `root`, or in `host` when given
+ * (8.2.1 shows it at the top of its side panel). Returns a dispose function.
+ */
+export function mountInstancePicker(root, { host = null } = {}) {
+  const head = host ?? root.closest('.slide')?.querySelector('.slide__head');
   if (!head) return () => {};
   const el = document.createElement('div');
-  el.className = 'inst-pick';
+  el.className = host ? 'inst-pick inst-pick--panel' : 'inst-pick';
   el.innerHTML = `<div class="inst-pick__row"><span class="label">${LABEL}</span>${INSTANCES.map((r) =>
     `<button class="inst-btn" data-key="${r.key}" title="${instanceDetail(r)}"><b>${r.no} · ${r.name}</b>
       <small>${instanceProducts(r)}</small></button>`).join('')}</div>`;
