@@ -73,7 +73,8 @@ export default {
       body: () => `<p class="lead" style="max-width:none;font-size:23px;margin-bottom:10px">Each candidate position
 ${m`(e, r)`} is checked before it is selected. A candidate is rejected if any of the following conditions occurs.</p>
         <p class="small muted" style="margin:0 0 4px;max-width:none">${m`e`} = extreme point, i.e., the candidate point where a product corner is placed,
-          ${m`(x_e, y_e, z_e)`}. ${m`r`} = orientation: ${m`r=0`} original orientation ${m`(l, w, h)`}; ${m`r=1`} rotated 90° horizontally
+          ${m`(x_e, y_e, z_e)`}.<br>
+          ${m`r`} = orientation: ${m`r=0`} original orientation ${m`(l, w, h)`}; ${m`r=1`} rotated 90° horizontally
           ${m`(w, l, h)`}.</p>
         <ol class="checklist checklist--wide">${CHECKS.map(checkItem).join('')}</ol>`,
     },

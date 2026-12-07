@@ -77,7 +77,7 @@ export default {
             <span>The steps above are run twice: the <strong>first strategy</strong> uses the whole fleet, and the <strong>second strategy</strong>
               gives priority to vehicles with a larger cargo volume, so motorcycles are considered only when no larger vehicle
               is feasible. The complete plan with the lower total cost becomes X₀ (on a tie, the first strategy) and is then
-              checked independently. If both strategies fail, ALNS is not run.</span></div>
+              checked independently.</span></div>
         </section>
       </div>`,
     },

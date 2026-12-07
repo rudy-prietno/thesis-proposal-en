@@ -120,20 +120,20 @@ function packOpenCardboards(units, types, config, depth, ctx) {
 }
 
 /**
- * Allowed catalog G_c = { g in G : s_g = R_c }. R_c = 1 when at least one unit of the order needs refrigeration:
- * every unit of that customer, ambient ones included, is packed in COLD types only. R_c = 0: AMB types only,
- * so an order without cold products never opens or even tries a COLD carton. G_c bounds every recursive repack.
+ * Allowed catalog G_c = { g in G : R_c <= s_g } (Eq. 3.2, ep-alns allowed_cardboard_types). R_c = 1 when at least one
+ * unit of the order needs refrigeration: every unit of that customer, ambient ones included, is packed in COLD types
+ * only. R_c = 0: the whole catalog, in the given order. G_c bounds every recursive repack.
  */
 export const allowedCartonTypes = (items, catalog) => {
   const cold = items.some((i) => i.cold);
-  return catalog.filter((c) => c.reefer === cold);
+  return catalog.filter((c) => c.reefer || !cold);
 };
 
 /**
  * Pack one customer's units, then repack low-utilisation cardboards (< eta)
  * with strictly smaller types; accept only if total inner volume decreases.
  * With recursive=false (reference profile P_acuan) eta is never consulted.
- * coldRule=false offers the whole catalog to every order, as the current ep-alns engine does (parity tests only).
+ * coldRule=false offers the whole catalog to every order, ignoring G_c (not used by the slides or the parity tests).
  */
 export function packCustomerOrder(items, catalog, config, { recursive = true, coldRule = true } = {}) {
   const ctx = { log: [], attempts: 0, events: [] };

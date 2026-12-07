@@ -71,8 +71,9 @@ export default {
     {
       subtitle: 'preliminary test: selecting H and L',
       body: `<div class="tp tp--spread">
-        <p class="rwm-lead"><b>H</b> = maximum number of ALNS iterations; <b>L</b> = limit on consecutive iterations without a decrease in the cost
-          of the best solution. The search stops when either is reached. One (H, L) pair is selected here and then kept fixed
+        <p class="rwm-lead"><b>H</b> = maximum number of ALNS iterations.<br>
+          <b>L</b> = limit on consecutive iterations without a decrease in the cost of the best solution.<br>
+          The search stops when either is reached. One (H, L) pair is selected here and then kept fixed
           in the final evaluation.</p>
         <div class="tp-two">
           <section>
@@ -80,7 +81,8 @@ export default {
             <table class="tp-table tp-table--grid"><thead><tr><th>Candidate H</th><th>L, ζ = 0.1</th><th>L, ζ = 0.2</th><th>L, ζ = 0.4</th></tr></thead>
               <tbody>${[[250, 25, 50, 100], [500, 50, 100, 200], ['1,000', 100, 200, 400]]
                 .map((r) => `<tr>${r.map((v, i) => (i ? `<td>${v}</td>` : `<th>${v}</th>`)).join('')}</tr>`).join('')}</tbody></table>
-            <p class="tp-note">${m`L=\lceil\zeta H\rceil`} → 3 × 3 = <b>9 candidate pairs</b>. Example (500, 100): at most 500
+            <p class="tp-note">${m`L=\lceil\zeta H\rceil`} → 3 × 3 = <b>9 candidate pairs</b>.<br>
+              Example (500, 100): at most 500
               iterations, stopping early after 100 iterations without improvement.</p>
             <p class="label label--accent">2 · Procedure</p>
             <ul class="tp-list">
@@ -95,11 +97,11 @@ export default {
             <div class="tp-steps">
               <div><span>a</span><div><b>Cost gap relative to the best candidate</b>
                 ${eq`g_j(\theta)=\frac{F_j(\theta)-F_j^{\mathrm{ref}}}{F_j^{\mathrm{ref}}}\times100\%`}
-                <small>θ = (H, L). ${m`F_j^{\mathrm{ref}}`} = the lowest cost among the 9 candidates for the same combination j of instance,
+                <small>θ = (H, L).<br>${m`F_j^{\mathrm{ref}}`} = the lowest cost among the 9 candidates for the same combination j of instance,
                   configuration, and seed.</small></div></div>
               <div><span>b</span><div><b>Quality is measured at the worst instance size</b>
                 ${eq`Q(\theta)=\max_{n\in\{25,50,75\}} Q_n(\theta)\le 1\%`}
-                <small>${m`Q_n`} = mean ${m`g_j`} at size n. Small instances do not mask large instances.</small></div></div>
+                <small>${m`Q_n`} = mean ${m`g_j`} at size n.<br>Small instances do not mask large instances.</small></div></div>
               <div><span>c</span><div><b>Among those that pass, choose the fastest</b>
                 <small>Mean search time per size, equally weighted. If tied: smaller H, then smaller L.</small></div></div>
               <div><span>d</span><div><b>If none passes the 1% threshold</b>

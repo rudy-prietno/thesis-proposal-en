@@ -1,14 +1,14 @@
 // X0 construction playback (Eq. 3.27–3.30): one customer per step, with the
 // route map, every vehicle × position probe and the resulting EP vehicle load in 3D.
 
-import instance from '../data/demo-instance.js';
+import instance from '../data/demo-instance-x0.js';
 import { RoutingProblem } from '../engine/routing.js';
 import { customerPriority } from '../engine/construction.js';
 import { Viewer3D } from '../viewer/viewer3d.js';
 import { visitColor, STATUS } from '../viewer/palette.js';
 import { Player } from '../widgets/player.js';
 import { RouteMap } from '../widgets/route-map.js';
-import { getStage2 } from './shared-runs.js';
+import { getX0Demo } from './shared-runs.js';
 import { km, litres, rupiah } from './format.js';
 
 export function mountConstructionSim(root, ctx) {
@@ -28,7 +28,7 @@ export function mountConstructionSim(root, ctx) {
   let player = null;
   let disposed = false;
 
-  getStage2().then(({ packing, x0 }) => {
+  getX0Demo().then(({ packing, x0 }) => {
     if (disposed) return;
     busy.remove();
     const problem = new RoutingProblem(instance, packing.cardboards, packing.config);
@@ -139,6 +139,7 @@ function summaryHtml(problem, x0, routes) {
   const cost = problem.totalCost(routes);
   const done = !used.length ? '' : `<dt>F(X) so far</dt><dd>${rupiah(cost, 2)}</dd>`;
   return `<div class="panel-block"><h3>Plan</h3><dl class="kv">
+    <dt>Instance</dt><dd>${instance.instance_id}</dd>
     <dt>Vehicles used</dt><dd>${used.join(', ') || '—'}</dd>${done}
     <dt>Final F(X₀)</dt><dd>${rupiah(x0.cost, 2)}</dd>
     <dt>Candidates checked</dt><dd>${x0.attempts}</dd>${startsHtml(x0)}</dl></div>`;

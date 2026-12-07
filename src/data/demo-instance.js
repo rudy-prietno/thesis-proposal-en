@@ -583,16 +583,6 @@ export default {
    "reefer": false
   },
   {
-   "id": "COLD-M",
-   "L": 380,
-   "W": 280,
-   "H": 200,
-   "outer_L": 420,
-   "outer_W": 320,
-   "outer_H": 240,
-   "reefer": true
-  },
-  {
    "id": "COLD-S",
    "L": 250,
    "W": 200,
@@ -600,6 +590,16 @@ export default {
    "outer_L": 256,
    "outer_W": 206,
    "outer_H": 126,
+   "reefer": true
+  },
+  {
+   "id": "COLD-M",
+   "L": 380,
+   "W": 280,
+   "H": 200,
+   "outer_L": 420,
+   "outer_W": 320,
+   "outer_H": 240,
    "reefer": true
   }
  ],

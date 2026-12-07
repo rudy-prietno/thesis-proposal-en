@@ -9,6 +9,11 @@ let stage2 = null;
 export const getStage2 = () => (stage2 ??= runInWorker('stage2'));
 export const warmUpStage2 = () => { getStage2(); };
 
+let x0demo = null;
+
+/** Stage 1 profile and X0 for the X0 construction slide (its own instance, see src/data/demo-instance-x0.js). */
+export const getX0Demo = () => (x0demo ??= runInWorker('x0demo'));
+
 const DEFAULT_PARAMS = { iterations: 200, stagnation: 200, seed: 0 };
 
 /** One ALNS session: parameters, the run promise and the inspected iteration t. */
