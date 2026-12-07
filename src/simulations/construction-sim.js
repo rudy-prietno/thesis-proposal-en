@@ -16,7 +16,8 @@ export function mountConstructionSim(root, ctx) {
   root.innerHTML = `<div class="sim sim--x0">
     <div class="sim__view" style="display:grid;grid-template-columns:minmax(0,0.42fr) minmax(0,0.58fr);background:var(--paper)">
       <div class="map-host" style="border-right:1px solid var(--rule);padding:8px"></div>
-      <div class="v3d" style="position:relative;background:var(--paper-2)"><div class="view-note"></div></div>
+      <div class="v3d" style="position:relative;background:var(--paper-2)"><div class="view-note"></div>
+        <div class="veh-bar" hidden></div></div>
       <div class="busy" style="grid-column:1/-1">Constructing X₀ with EP at every candidate insertion…</div>
     </div>
     <div class="sim__bar"></div>
@@ -25,13 +26,25 @@ export function mountConstructionSim(root, ctx) {
   const busy = root.querySelector('.busy');
   const host3d = root.querySelector('.v3d');
   const note = root.querySelector('.view-note');
+  const bar = root.querySelector('.veh-bar');
   const viewer = new Viewer3D(host3d, { scale: ctx.scale });
   let player = null;
   let disposed = false;
+  let focus = null; // vehicle chosen with the "Vehicles used" buttons; null = all vehicles
+  let redraw = () => {};
+  bar.addEventListener('click', (e) => {
+    const button = e.target.closest('button[data-veh]');
+    if (!button) return;
+    focus = button.dataset.veh || null;
+    redraw();
+  });
+
 
   let shown = null;
   const load = (key) => { // (re)build the playback for the instance chosen on the ALNS slides
     shown = key;
+    focus = null;
+    bar.hidden = true;
     player?.dispose();
     player = null;
     viewer.clear('scene');
@@ -53,24 +66,55 @@ export function mountConstructionSim(root, ctx) {
       return loadCache.get(key);
     };
 
+    const order = new Map(problem.fleet.map((v, i) => [v.id, i]));
+    let framed = null;
     const render = (k) => {
       const step = x0.steps[k - 1];
       const routes = step ? step.routes : {};
-      map.draw(routes, { current: step ? [step.customer] : [] });
+      const used = Object.keys(routes).filter((v) => routes[v].length).sort((a, b) => order.get(a) - order.get(b));
+      const visible = focus && used.includes(focus) ? [focus] : used;
+      const pick = (ids) => Object.fromEntries(ids.map((v) => [v, routes[v]]));
+      map.draw(pick(visible), { current: step ? [step.customer] : [] });
+      bar.hidden = !used.length;
+      bar.innerHTML = `<span class="label">Vehicles used</span>${[['', 'All'], ...used.map((v) => [v, v])].map(([id, text]) =>
+        `<button class="btn veh-btn${(focus && used.includes(focus) ? focus : '') === id ? ' is-on' : ''}" data-veh="${id}">${id
+          ? `<i style="background:${map.color(id)}"></i>` : ''}${text}</button>`).join('')}`;
       viewer.clear('scene');
       if (!step) {
         note.textContent = 'All routes are empty. U = C.';
+        if (framed !== 'empty') {
+          const van = problem.fleet.reduce((a, b) => (a.volume > b.volume ? a : b));
+          viewer.frame([0, 0, 0], van.size, { direction: [0.75, 0.8, 1] });
+          framed = 'empty';
+        }
         panel.innerHTML = priorityHtml(x0, priorities, -1) + summaryHtml(problem, x0, {}, instance.instance_id);
         return;
       }
-      const vehicleId = Object.keys(routes).find((v) => routes[v].includes(step.customer));
-      const visits = routes[vehicleId];
-      const load = loadOf(vehicleId, visits);
-      drawLoad(viewer, load, visits, step.customer);
-      note.textContent = `${vehicleId}: load rearranged from an empty cargo space (EP, μ = FF-wall), door at +X.`;
+      // Every shown vehicle with its EP load, side by side; the customer of this step is outlined.
+      let x = 0;
+      let maxY = 0;
+      let maxZ = 0;
+      for (const vehicleId of visible) {
+        const visits = routes[vehicleId];
+        const load = loadOf(vehicleId, visits);
+        drawLoad(viewer, load, visits, step.customer, { offset: [x, 0, 0] });
+        x += load.vehicle.size[0] + 400;
+        maxY = Math.max(maxY, load.vehicle.size[1]);
+        maxZ = Math.max(maxZ, load.vehicle.size[2]);
+      }
+      if (framed !== visible.join()) {
+        viewer.frame([0, 0, 0], [x - 400, maxY, maxZ], { direction: [0.75, 0.8, 1] });
+        framed = visible.join();
+      }
+      const current = used.find((v) => routes[v].includes(step.customer));
+      note.textContent = visible.length > 1
+        ? `${visible.length} vehicles used; customer ${step.customer} goes into ${current}. Loads rearranged from an empty cargo space `
+          + '(EP, μ = FF-wall), door at +X.'
+        : `${visible[0]}: load rearranged from an empty cargo space (EP, μ = FF-wall), door at +X.`;
       panel.innerHTML = priorityHtml(x0, priorities, k - 1) + customerHtml(problem, priorities.get(step.customer), step)
         + probesHtml(problem, step) + summaryHtml(problem, x0, routes, instance.instance_id);
     };
+    redraw = () => { framed = null; render(player.index ?? x0.steps.length); };
 
     player = new Player(root.querySelector('.sim__bar'), {
       count: x0.steps.length + 1,
@@ -78,8 +122,6 @@ export function mountConstructionSim(root, ctx) {
       label: (i, n) => `customer ${i} / ${n - 1}`,
       interval: 900,
     });
-    const van = problem.fleet.reduce((a, b) => (a.volume > b.volume ? a : b));
-    viewer.frame([0, 0, 0], van.size, { direction: [0.75, 0.8, 1] });
     });
   };
 

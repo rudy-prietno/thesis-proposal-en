@@ -26,8 +26,8 @@ export const DEFAULT_INSTANCE = 'sim';
 export const instanceInfo = (key) => INSTANCES.find((r) => r.key === key) ?? INSTANCES[0];
 export const instanceData = (key) => instanceInfo(key).data;
 
-/** Option text: "2 · N025-021 · 57 pharmaceutical products, 5 refrigerated" */
-export const instanceOption = (r) => `${r.no} · ${r.name} · ${r.products} pharmaceutical products, ${r.cold} refrigerated`;
+/** Button text: "57 pharmaceuticals, 5 refrigerated" */
+export const instanceProducts = (r) => `${r.products} pharmaceuticals, ${r.cold} refrigerated`;
 
 /** Detail line: "25 customers · 818 units · X₀ motorcycles + vans, from the first strategy" */
 export const instanceDetail = (r) => `${r.customers} customers · ${r.units.toLocaleString('en-US')} units · ${r.x0}`;

@@ -1,7 +1,7 @@
-// Instance choice shared by every ALNS simulation (8.2.1, 8.2.4–8.2.7), shown in the slide header.
-// Changing it switches X0 and the shared ALNS run on all those slides.
+// Instance choice shared by every ALNS simulation (8.2.1, 8.2.4–8.2.7), shown as buttons on the crumb line of the slide header.
+// Choosing one switches X0 and the shared ALNS run on all those slides.
 
-import { INSTANCES, instanceInfo, instanceOption, instanceDetail } from '../data/instances.js';
+import { INSTANCES, instanceInfo, instanceProducts, instanceDetail } from '../data/instances.js';
 import { alnsSession } from './shared-runs.js';
 
 const LABEL = 'Instance';
@@ -12,18 +12,18 @@ export function mountInstancePicker(root) {
   if (!head) return () => {};
   const el = document.createElement('div');
   el.className = 'inst-pick';
-  el.innerHTML = `<label><span class="label">${LABEL}</span><select>${INSTANCES.map((r) =>
-    `<option value="${r.key}">${instanceOption(r)}</option>`).join('')}</select></label>
-    <small></small>`;
+  el.innerHTML = `<div class="inst-pick__row"><span class="label">${LABEL}</span>${INSTANCES.map((r) =>
+    `<button class="inst-btn" data-key="${r.key}" title="${instanceDetail(r)}"><b>${r.no} · ${r.name}</b>
+      <small>${instanceProducts(r)}</small></button>`).join('')}</div>`;
   head.append(el);
-  const select = el.querySelector('select');
-  const note = el.querySelector('small');
   const sync = () => {
     const r = instanceInfo(alnsSession.params.instance);
-    select.value = r.key;
-    note.textContent = instanceDetail(r);
+    el.querySelectorAll('.inst-btn').forEach((b) => b.classList.toggle('is-on', b.dataset.key === r.key));
   };
-  select.addEventListener('change', () => alnsSession.setInstance(select.value));
+  el.addEventListener('click', (e) => {
+    const button = e.target.closest('.inst-btn');
+    if (button) alnsSession.setInstance(button.dataset.key);
+  });
   sync();
   const off = alnsSession.subscribe(sync);
   return () => { off(); el.remove(); };
