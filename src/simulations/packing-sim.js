@@ -25,7 +25,7 @@ const MAX_EP_ROWS = 5; // the chosen point is always listed as well
  * @param {object} ctx      Deck context ({ scale }).
  * @param {object} options
  *   insertion/construction  q setting; eta and recursive control the eta recursion.
- *   customer                initial order: a DEMOS id or a customer ID.
+ *   customer                initial order: a DEMOS id.
  *   show                    'steps' | 'candidates' (best fit: ghost every feasible candidate)
  *   controls                { customer, recursion } booleans; the recursion control includes the eta input.
  */

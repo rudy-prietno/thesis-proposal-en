@@ -20,7 +20,7 @@ export default {
       body: '',
       // Same order, recursion and η as the FF comparison after 8.1.1.3, with BF added as the fourth setting.
       mount: (el, ctx) => mountPackingCompare(el, ctx, {
-        configs: [['first', 'wall'], ['first', 'layer'], ['first', 'column'], ['best', 'wall']], customer: 'DEMO7', recursive: true,
+        configs: [['first', 'wall'], ['first', 'layer'], ['first', 'column'], ['best', 'wall']], customer: 'DEMO17', recursive: true,
       }),
     },
   ],

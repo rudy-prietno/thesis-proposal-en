@@ -1,34 +1,43 @@
 // Orders and controls shared by the Stage 1 slides (8.1.1.x playback and the q comparison):
-// the teaching orders, the customer list, the order / recursion / η controls and small formatters.
+// the teaching orders, the order / recursion / η controls and small formatters.
 
 import instance from '../data/demo-instance.js';
+import n021 from '../data/demo-instance-n021.js';
+import n015 from '../data/demo-instance-n015.js';
 import { parsePackingInputs, makeItem } from '../engine/packing.js';
 
-export const { units, catalog } = parsePackingInputs(instance);
-export const products = new Map(instance.products.map((p) => [p.id, p]));
-export const customers = [...new Set(units.map((u) => u.customer))].sort();
+export const { catalog } = parsePackingInputs(instance);
+/** Product master of the research instances (same IDs and sizes in every instance). */
+export const products = new Map([instance, n021, n015].flatMap((d) => d.products.map((p) => [p.id, p])));
 export const productOf = (item) => item.id.split(':')[1];
 
 /**
- * Teaching orders, each one customer. `lines` are [product, quantity].
- * DEMO5: five ambient products. Without recursion only AMB-S is offered so the EP steps stay in one small carton.
- * DEMO7: seven products (ten units), two of them refrigerated, so the whole order is packed in COLD types.
+ * Teaching orders, each one customer. `lines` are [product, quantity]; products come from the research catalog.
+ * DEMO5  pharmacy: five ambient products. Without recursion only AMB-S is offered so the EP steps stay in one carton.
+ * DEMO7  clinic: seven products, three refrigerated, so the whole order goes into COLD cartons.
+ * DEMO10 health centre: ten products, three refrigerated (COLD cartons) and two fragile syrup bottles (nothing on top).
+ * DEMO17 hospital: seventeen ambient products, three fragile (two infusion bottles and one syrup bottle).
  */
 export const DEMOS = [
-  { id: 'DEMO5', label: 'Example · 5 pharmaceutical products', carton: 'AMB-S',
+  { id: 'DEMO5', label: 'Pharmacy · 5 pharmaceutical products', carton: 'AMB-S',
     lines: [['P269', 1], ['P101', 1], ['P075', 1], ['P301', 1], ['P259', 1]] },
-  { id: 'DEMO7', label: 'Example · 7 pharmaceutical products, 2 refrigerated',
-    lines: [['P283', 2], ['P245', 2], ['P301', 1], ['P029', 1], ['P259', 1], ['P305', 2], ['P028', 1]] },
+  { id: 'DEMO7', label: 'Clinic · 7 pharmaceutical products, 3 refrigerated',
+    lines: [['P303', 1], ['P305', 2], ['P307', 2], ['P283', 2], ['P245', 1], ['P029', 1], ['P259', 1]] },
+  { id: 'DEMO10', label: 'Health centre · 10 pharmaceutical products, 3 refrigerated, 2 fragile',
+    lines: [['P303', 1], ['P305', 1], ['P307', 2], ['P013', 1], ['P105', 1], ['P029', 2], ['P033', 1], ['P035', 1],
+      ['P173', 1], ['P238', 1]] },
+  { id: 'DEMO17', label: 'Hospital · 17 pharmaceutical products, 3 fragile',
+    lines: [['P058', 1], ['P302', 1], ['P013', 1], ['P029', 2], ['P033', 1], ['P035', 1], ['P075', 1], ['P101', 1],
+      ['P173', 1], ['P238', 2], ['P245', 1], ['P259', 1], ['P269', 1], ['P271', 1], ['P278', 1], ['P283', 1], ['P301', 1]] },
 ];
 
-/** Units and offered catalog for a teaching order or a customer of the 25-customer instance. */
-export function orderFor(customer, recursive) {
-  const demo = DEMOS.find((d) => d.id === customer);
-  if (!demo) return { items: units.filter((u) => u.customer === customer), cartons: catalog };
-  const items = demo.lines.flatMap(([id, qty], row) => {
-    const p = products.get(id);
+/** Units and offered catalog for a teaching order. */
+export function orderFor(id, recursive) {
+  const demo = DEMOS.find((d) => d.id === id) ?? DEMOS[0];
+  const items = demo.lines.flatMap(([pid, qty], row) => {
+    const p = products.get(pid);
     return Array.from({ length: qty }, (_, j) =>
-      makeItem(`Contoh:${id}:${row + 1}:${j + 1}`, 'Contoh', [p.L, p.W, p.H], p.grams, p.fragile, p.cold));
+      makeItem(`Contoh:${pid}:${row + 1}:${j + 1}`, 'Contoh', [p.L, p.W, p.H], p.grams, p.fragile, p.cold));
   });
   if (recursive || !demo.carton) return { items, cartons: catalog };
   return { items, cartons: catalog.filter((c) => c.id === demo.carton),
@@ -45,11 +54,7 @@ export function parseEta(text, fallback) {
 
 /** Order select plus the recursion switch with its η input; `o` holds customer, recursive, eta. */
 export function orderControlsHtml(o, { customer = true, recursion = true } = {}) {
-  const options = [...DEMOS.map((d) => `<option value="${d.id}" ${o.customer === d.id ? 'selected' : ''}>${d.label}</option>`),
-    ...customers.map((id) => {
-      const n = units.filter((u) => u.customer === id).length;
-      return `<option value="${id}" ${id === o.customer ? 'selected' : ''}>${id} · ${n} units</option>`;
-    })].join('');
+  const options = DEMOS.map((d) => `<option value="${d.id}" ${o.customer === d.id ? 'selected' : ''}>${d.label}</option>`).join('');
   return [
     customer && `<label class="field">Order <select name="customer">${options}</select></label>`,
     recursion && `<span class="field"><label class="field"><input type="checkbox" name="recursive" ${o.recursive ? 'checked' : ''}> recursion</label>

@@ -71,7 +71,7 @@ export const comparison = {
     layout: 'sim',
     body: '',
     mount: (el, ctx) => mountPackingCompare(el, ctx, {
-      configs: [['first', 'wall'], ['first', 'layer'], ['first', 'column']], customer: 'DEMO7', recursive: true,
+      configs: [['first', 'wall'], ['first', 'layer'], ['first', 'column']], customer: 'DEMO17', recursive: true,
     }),
   }],
 };

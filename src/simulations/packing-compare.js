@@ -22,7 +22,7 @@ const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 /**
  * @param {object} options
  *   configs    [insertion, construction] pairs, listed in the fixed configuration order
- *   customer   initial order (a DEMOS id or a customer ID); recursive, eta as on the playback slides
+ *   customer   initial order (a DEMOS id); recursive, eta as on the playback slides
  */
 export function mountPackingCompare(root, ctx, { configs, customer = 'DEMO7', recursive = true, eta = 0.7 }) {
   const o = { customer, recursive, eta };
