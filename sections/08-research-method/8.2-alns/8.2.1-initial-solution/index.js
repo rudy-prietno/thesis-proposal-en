@@ -35,7 +35,7 @@ export default {
           <div class="alns-flow">
             ${box('Input', 'Cardboard profile, fleet,<br>distances, and vehicle costs')}
             <i class="alns-flow__arrow"></i>
-            ${box('Initial solution construction', 'Customer insertion + EP–LIFO', 'is-key')}
+            ${box('Initial solution construction', 'Two insertion strategies + EP–LIFO', 'is-key')}
             <i class="alns-flow__arrow"></i>
             ${box('Initial solution X₀', 'Vehicles, routes,<br>load arrangement, and cost', 'is-soft')}
           </div>
@@ -73,9 +73,11 @@ export default {
         </section>
 
         <section class="alns-note">${CHECK}
-          <div><b>Setting the initial solution</b>
-            <span>The plan is set as the initial solution X₀ once all customers are served and all constraints pass
-              the independent check. If the construction fails, ALNS is not run.</span></div>
+          <div><b>Two construction strategies and setting the initial solution</b>
+            <span>The steps above are run twice: the <strong>first strategy</strong> uses the whole fleet, and the <strong>second strategy</strong>
+              gives priority to vehicles with a larger cargo volume, so motorcycles are considered only when no larger vehicle
+              is feasible. The complete plan with the lower total cost becomes X₀ (on a tie, the first strategy) and is then
+              checked independently. If both strategies fail, ALNS is not run.</span></div>
         </section>
       </div>`,
     },

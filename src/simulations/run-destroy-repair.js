@@ -84,7 +84,8 @@ export function mountRunDestroyRepair(root) {
       : `${reinserted} customers reinserted into the routes.`;
 
     $('removed').innerHTML = h.removed.map((c) => `<span>${c}</span>`).join('');
-    $('destroyNote').textContent = `The partial solution contains ${partial} customers. ${h.removed.length} customers, together with all their `
+    $('destroyNote').textContent = `Removal rate ρₜ = ${(100 * h.removalRate).toFixed(1)}% (random 1–10%) → qₜ = ${h.q}. `
+      + `The partial solution contains ${partial} customers. ${h.removed.length} customers, together with all their `
       + 'cardboard boxes, become the input to Repair.';
     $('repairTitle').textContent = failed ? 'Incomplete reinsertion' : 'Candidate solution with a new visit sequence';
     $('repairRows').innerHTML = `<div><dt>Number of customers in routes</dt><dd>${candidate}</dd></div>

@@ -141,5 +141,15 @@ function summaryHtml(problem, x0, routes) {
   return `<div class="panel-block"><h3>Plan</h3><dl class="kv">
     <dt>Vehicles used</dt><dd>${used.join(', ') || '—'}</dd>${done}
     <dt>Final F(X₀)</dt><dd>${rupiah(x0.cost, 2)}</dd>
-    <dt>Candidates checked</dt><dd>${x0.attempts}</dd></dl></div>`;
+    <dt>Candidates checked</dt><dd>${x0.attempts}</dd>${startsHtml(x0)}</dl></div>`;
+}
+
+const STRATEGY = { A: 'first', V: 'second' };
+
+/** Both construction strategies: total cost of each and which one became X0. */
+function startsHtml(x0) {
+  if (!x0.starts) return '';
+  const rows = x0.starts.map((r) => `${STRATEGY[r.start]}: ${r.status === 'complete' ? rupiah(r.cost, 2)
+    : r.status === 'failed' ? 'failed' : 'same as first'}`).join('<br>');
+  return `<dt>Construction strategies</dt><dd>${rows}<br><b>X₀ from the ${STRATEGY[x0.start]} strategy</b></dd>`;
 }

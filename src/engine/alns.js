@@ -8,7 +8,8 @@ import { fsum, minBy, sortedBy } from './numeric.js';
 
 export const DESTROY = ['Random Removal', 'Cost-based Worst Removal', 'Related Removal'];
 export const REPAIR = ['Greedy Insertion', 'Regret-3 Insertion', 'Random-order Cheapest Insertion'];
-export const SEVERITY = 0.3;
+// Removal rate ρ_t ~ U[0.01, 0.10], drawn every iteration (author's decision 7 Dec 2026, replacing the fixed 0.3).
+export const REMOVAL_RATE_RANGE = [0.01, 0.10];
 export const BETA = 0.8;
 export const COST_TOLERANCE = 1e-6;
 
@@ -35,8 +36,16 @@ export function adapt(weights, selected, score) {
 
 // ---------------------------------------------------------- destroy (Table 3.4)
 
-/** Eq. 3.33: q = min{|C|, max{1, ⌊0.3|C| + ½⌋}}. */
-export const removalCount = (n) => Math.min(n, Math.max(1, Math.floor((3 * n + 5) / 10)));
+/** Eq. 3.33 with ρ_t: q_t = min{|C|, max{1, ⌊ρ_t|C| + ½⌋}} (rate 0.3 keeps the old integer arithmetic). */
+export const removalCount = (n, rate) => (rate === 0.3
+  ? Math.min(n, Math.max(1, Math.floor((3 * n + 5) / 10)))
+  : Math.min(n, Math.max(1, Math.floor(rate * n + 0.5))));
+
+/** ρ_t from the run's single RNG, one draw per iteration after both roulette draws (Python rng.uniform). */
+export const drawRemovalRate = (rng) => {
+  const [a, b] = REMOVAL_RATE_RANGE;
+  return a + (b - a) * rng.random();
+};
 
 function removeCustomer(routes, customer) {
   for (const [vehicle, visits] of Object.entries(routes)) {
@@ -173,7 +182,6 @@ export function optimize(instance, packing, initial, { iterations = 1000, stagna
   let destroyWeights = DESTROY.map(() => 1);
   let repairWeights = REPAIR.map(() => 1);
   let stagnant = 0;
-  const q = removalCount(problem.customers.length);
   const history = [];
   const snapshots = [{ iteration: -1, cost: bestCost, routes: problem.routesFromLoads(best) }];
 
@@ -181,6 +189,8 @@ export function optimize(instance, packing, initial, { iterations = 1000, stagna
     const d = roulette(destroyWeights, rng);
     const r = roulette(repairWeights, rng);
     const before = problem.routesFromLoads(current);
+    const removalRate = drawRemovalRate(rng);
+    const q = removalCount(problem.customers.length, removalRate);
     const { partial, removed } = destroy(problem, before, d.index, q, rng);
     const repaired = repair(problem, partial, removed, r.index, rng);
     const evaluated = repaired.ok
@@ -192,7 +202,7 @@ export function optimize(instance, packing, initial, { iterations = 1000, stagna
       destroyDraw: d.draw, repairDraw: r.draw,
       destroyProbabilities: d.probabilities, repairProbabilities: r.probabilities,
       destroyWeightsBefore: destroyWeights, repairWeightsBefore: repairWeights,
-      removed, q, insertions: repaired.insertions,
+      removed, removalRate, q, insertions: repaired.insertions,
       routesBefore: before, partialRoutes: partial, candidateRoutes: repaired.routes,
       stage: evaluated.stage, errors: evaluated.errors, changed: evaluated.changed, failures: evaluated.failures,
       candidateLoads: evaluated.loads.filter((l) => evaluated.changed.includes(l.vehicle.id)),
@@ -228,7 +238,7 @@ export function optimize(instance, packing, initial, { iterations = 1000, stagna
   const feasible = history.filter((h) => h.candidateCost !== null).length;
   return {
     initialCost: initial.cost, totalCost: bestCost, loads: best, history, snapshots,
-    temperature0, alpha, q, destroyWeights, repairWeights,
+    temperature0, alpha, removalRateRange: REMOVAL_RATE_RANGE, destroyWeights, repairWeights,
     improvementPercent: 100 * (initial.cost - bestCost) / initial.cost,
     feasibleCandidates: feasible,
     stopReason: [history.length >= iterations && 'iteration budget H', stagnant >= stagnation && 'stagnation L']

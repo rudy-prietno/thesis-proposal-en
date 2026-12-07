@@ -41,7 +41,7 @@ const diagram = () => `<figure class="figure research-flow">
     ${arrow(311, 200, 369, 200)}${arrow(1053, 200, 1111, 200)}
     ${arrow(1268, 310, 1268, 408)}
 
-    ${step(1113, 410, 311, 160, '04', ['Final evaluation of', 'packing configurations'])}
+    ${step(1113, 410, 311, 160, '04', ['Evaluation of packing', 'and routing'])}
     ${step(742, 410, 311, 160, '05', ['Solution feasibility', 'verification'])}
     ${step(371, 410, 311, 160, '06', ['Descriptive analysis', 'of results'])}
     ${step(0, 410, 311, 160, '07', ['Lowest-cost feasible', 'distribution plan', 'found'], { highlight: true })}

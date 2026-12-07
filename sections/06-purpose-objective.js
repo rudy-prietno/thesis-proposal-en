@@ -40,7 +40,7 @@ export default {
           <div class="obj__terms">
             <div>
               <h3>Travel cost</h3>
-              <p class="small">Non-fuel cost based on the distance traveled on all routes, including the return trip to the depot.</p>
+              <p class="small">Non-fuel cost based on the distance traveled on all routes, including the return trip to the depot. The rate c<sub>k2</sub> is a simulation parameter (IDR 500, 1,700, 1,850/km).</p>
               ${eq`T_k=Q_k^{\mathrm{BBM}}\,e_k`}
               <p class="small">A vehicle's maximum travel distance is determined by its tank capacity and fuel efficiency.</p>
             </div>

@@ -16,9 +16,9 @@ const STEPS = [
 const PARAMS = [
   ['Maximum number of iterations', 'From the preliminary test'],
   ['Limit on iterations without improvement', 'Determined from H'],
-  ['Customer removal rate', '30%'],
+  ['Customer removal rate', 'Drawn at random, 1–10% per iteration'],
   ['Retention of previous weight', '80%'],
-  ['Random seed', '0–49'],
+  ['Random seed', '0–2 (preliminary), 0–4 (evaluation)'],
 ];
 
 const box = (title, text, kind = '') => `<div class="alns-flow__box ${kind}"><b>${title}</b><span>${text}</span></div>`;
