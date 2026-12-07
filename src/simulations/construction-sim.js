@@ -1,14 +1,15 @@
 // X0 construction playback (Eq. 3.27–3.30): one customer per step, with the
 // route map, every vehicle × position probe and the resulting EP vehicle load in 3D.
 
-import instance from '../data/demo-instance-x0.js';
+import { instanceData } from '../data/instances.js';
 import { RoutingProblem } from '../engine/routing.js';
 import { customerPriority } from '../engine/construction.js';
 import { Viewer3D } from '../viewer/viewer3d.js';
 import { visitColor, STATUS } from '../viewer/palette.js';
 import { Player } from '../widgets/player.js';
 import { RouteMap } from '../widgets/route-map.js';
-import { getX0Demo } from './shared-runs.js';
+import { getStage2, alnsSession } from './shared-runs.js';
+import { mountInstancePicker } from './instance-picker.js';
 import { km, litres, rupiah } from './format.js';
 
 export function mountConstructionSim(root, ctx) {
@@ -28,9 +29,20 @@ export function mountConstructionSim(root, ctx) {
   let player = null;
   let disposed = false;
 
-  getX0Demo().then(({ packing, x0 }) => {
-    if (disposed) return;
-    busy.remove();
+  let shown = null;
+  const load = (key) => { // (re)build the playback for the instance chosen on the ALNS slides
+    shown = key;
+    player?.dispose();
+    player = null;
+    viewer.clear('scene');
+    busy.style.display = '';
+    panel.innerHTML = '';
+    getStage2(key).then(({ packing, x0 }) => {
+    if (disposed || shown !== key) return;
+    busy.style.display = 'none';
+    const instance = instanceData(key);
+    root.querySelector('.map-host').innerHTML = '';
+    root.querySelector('.sim__bar').innerHTML = '';
     const problem = new RoutingProblem(instance, packing.cardboards, packing.config);
     const map = new RouteMap(root.querySelector('.map-host'), instance, problem.fleet.map((v) => v.id), { width: 384, height: 420 });
     const priorities = new Map(x0.order.map((c) => [c, customerPriority(problem, c)]));
@@ -48,7 +60,7 @@ export function mountConstructionSim(root, ctx) {
       viewer.clear('scene');
       if (!step) {
         note.textContent = 'All routes are empty. U = C.';
-        panel.innerHTML = priorityHtml(x0, priorities, -1) + summaryHtml(problem, x0, {});
+        panel.innerHTML = priorityHtml(x0, priorities, -1) + summaryHtml(problem, x0, {}, instance.instance_id);
         return;
       }
       const vehicleId = Object.keys(routes).find((v) => routes[v].includes(step.customer));
@@ -57,7 +69,7 @@ export function mountConstructionSim(root, ctx) {
       drawLoad(viewer, load, visits, step.customer);
       note.textContent = `${vehicleId}: load rearranged from an empty cargo space (EP, μ = FF-wall), door at +X.`;
       panel.innerHTML = priorityHtml(x0, priorities, k - 1) + customerHtml(problem, priorities.get(step.customer), step)
-        + probesHtml(problem, step) + summaryHtml(problem, x0, routes);
+        + probesHtml(problem, step) + summaryHtml(problem, x0, routes, instance.instance_id);
     };
 
     player = new Player(root.querySelector('.sim__bar'), {
@@ -68,9 +80,13 @@ export function mountConstructionSim(root, ctx) {
     });
     const van = problem.fleet.reduce((a, b) => (a.volume > b.volume ? a : b));
     viewer.frame([0, 0, 0], van.size, { direction: [0.75, 0.8, 1] });
-  });
+    });
+  };
 
-  return () => { disposed = true; player?.dispose(); viewer.dispose(); };
+  load(alnsSession.params.instance);
+  const off = alnsSession.subscribe((session) => { if (session.params.instance !== shown) load(session.params.instance); });
+  const offPick = mountInstancePicker(root);
+  return () => { disposed = true; off(); offPick(); player?.dispose(); viewer.dispose(); };
 }
 
 /** Draw one vehicle load; cartons coloured by visit position, new customer outlined. */
@@ -134,12 +150,12 @@ function probesHtml(problem, step) {
 
 const shortReason = (r) => ({ 'route distance limit': 'distance', payload: 'weight', 'reefer compatibility': 'refrigeration' })[r] || r;
 
-function summaryHtml(problem, x0, routes) {
+function summaryHtml(problem, x0, routes, instanceId) {
   const used = Object.keys(routes);
   const cost = problem.totalCost(routes);
   const done = !used.length ? '' : `<dt>F(X) so far</dt><dd>${rupiah(cost, 2)}</dd>`;
   return `<div class="panel-block"><h3>Plan</h3><dl class="kv">
-    <dt>Instance</dt><dd>${instance.instance_id}</dd>
+    <dt>Instance</dt><dd>${instanceId}</dd>
     <dt>Vehicles used</dt><dd>${used.join(', ') || '—'}</dd>${done}
     <dt>Final F(X₀)</dt><dd>${rupiah(x0.cost, 2)}</dd>
     <dt>Candidates checked</dt><dd>${x0.attempts}</dd>${startsHtml(x0)}</dl></div>`;

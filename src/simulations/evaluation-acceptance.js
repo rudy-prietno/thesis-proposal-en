@@ -6,6 +6,7 @@
 import { renderMath, tex } from '../deck/markup.js';
 import { LineChart } from '../widgets/line-chart.js';
 import { alnsSession } from './shared-runs.js';
+import { mountInstancePicker } from './instance-picker.js';
 import { fixed, percent, rupiah } from './format.js';
 
 const TOL = 1e-6;
@@ -209,5 +210,6 @@ export function mountEvaluationAcceptance(root) {
   const off = alnsSession.subscribe(render);
   alnsSession.start(alnsSession.params);
   render(alnsSession);
-  return () => off();
+  const offPick = mountInstancePicker(root);
+  return () => { off(); offPick(); };
 }

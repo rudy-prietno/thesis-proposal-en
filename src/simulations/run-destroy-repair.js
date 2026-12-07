@@ -2,12 +2,12 @@
 // Before destroy → after destroy (partial solution) → after repair (candidate), plus the removed customers and the
 // candidate summary. Feasibility is checked on the next slide, so the status here is always "belum diperiksa".
 
-import instance from '../data/demo-instance.js';
+import { instanceData } from '../data/instances.js';
 import { DESTROY, REPAIR } from '../engine/alns.js';
 import { RouteMap } from '../widgets/route-map.js';
 import { alnsSession } from './shared-runs.js';
+import { mountInstancePicker } from './instance-picker.js';
 
-const FLEET = instance.vehicles.map((v) => v.id).sort();
 const BEFORE = '#5b7fa3';
 const CANDIDATE = '#5f8a68';
 
@@ -51,10 +51,21 @@ export function mountRunDestroyRepair(root) {
   </div>`;
 
   const $ = (k) => root.querySelector(`[data-k="${k}"]`);
-  const maps = [...root.querySelectorAll('.rdr-map')].map((host, i) =>
-    new RouteMap(host, instance, FLEET, { width: 360, height: 300, pad: 16, color: i === 2 ? CANDIDATE : BEFORE }));
+  const hosts = [...root.querySelectorAll('.rdr-map')];
+  let maps = [];
+  let mapsOf = null;
+  const buildMaps = (key) => { // one route map per panel, rebuilt when another instance is chosen
+    const instance = instanceData(key);
+    const fleet = instance.vehicles.map((v) => v.id).sort();
+    maps = hosts.map((host, i) => {
+      host.innerHTML = '';
+      return new RouteMap(host, instance, fleet, { width: 360, height: 300, pad: 16, color: i === 2 ? CANDIDATE : BEFORE });
+    });
+    mapsOf = key;
+  };
 
   const render = (session) => {
+    if (session.params.instance !== mapsOf) buildMaps(session.params.instance);
     const run = session.run;
     if (!run) {
       $('t').textContent = '…';
@@ -104,6 +115,7 @@ export function mountRunDestroyRepair(root) {
   });
   const off = alnsSession.subscribe(render);
   alnsSession.start(alnsSession.params);
+  const offPick = mountInstancePicker(root);
   render(alnsSession);
-  return () => off();
+  return () => { off(); offPick(); };
 }

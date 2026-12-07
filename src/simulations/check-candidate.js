@@ -7,6 +7,7 @@
 import { Viewer3D } from '../viewer/viewer3d.js';
 import { visitColor, STATUS } from '../viewer/palette.js';
 import { alnsSession } from './shared-runs.js';
+import { mountInstancePicker } from './instance-picker.js';
 
 const OK = 'ok';
 const BAD = 'bad';
@@ -167,5 +168,6 @@ export function mountCheckCandidate(root, ctx) {
   const off = alnsSession.subscribe(render);
   alnsSession.start(alnsSession.params);
   render(alnsSession);
-  return () => { off(); viewer.dispose(); };
+  const offPick = mountInstancePicker(root);
+  return () => { off(); offPick(); viewer.dispose(); };
 }

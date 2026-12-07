@@ -6,6 +6,7 @@ import { DESTROY, REPAIR, BETA } from '../engine/alns.js';
 import { renderMath, tex } from '../deck/markup.js';
 import { LineChart } from '../widgets/line-chart.js';
 import { alnsSession } from './shared-runs.js';
+import { mountInstancePicker } from './instance-picker.js';
 import { COLORS } from './roulette-example.js';
 import { percent } from './format.js';
 
@@ -117,5 +118,6 @@ export function mountAdaptiveWeights(root) {
   const off = alnsSession.subscribe(render);
   alnsSession.start(alnsSession.params);
   render(alnsSession);
-  return () => off();
+  const offPick = mountInstancePicker(root);
+  return () => { off(); offPick(); };
 }
