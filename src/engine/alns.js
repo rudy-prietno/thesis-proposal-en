@@ -206,6 +206,7 @@ export function optimize(instance, packing, initial, { iterations = 1000, stagna
       routesBefore: before, partialRoutes: partial, candidateRoutes: repaired.routes,
       stage: evaluated.stage, errors: evaluated.errors, changed: evaluated.changed, failures: evaluated.failures,
       candidateLoads: evaluated.loads.filter((l) => evaluated.changed.includes(l.vehicle.id)),
+      candidateAllLoads: evaluated.loads, // display only: changed routes plus the unchanged loads kept from X_t
       candidateCost: evaluated.cost, currentCostBefore: currentCost, bestCostBefore: bestCost,
       temperature, ...decision,
     };

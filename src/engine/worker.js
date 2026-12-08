@@ -36,7 +36,10 @@ const TASKS = {
     result.seconds = (performance.now() - started) / 1000;
     result.params = { iterations, stagnation, seed, instance };
     result.loads = result.loads.map(slimLoad);
-    for (const row of result.history) row.candidateLoads = row.candidateLoads.map(slimLoad);
+    for (const row of result.history) {
+      row.candidateLoads = row.candidateLoads.map(slimLoad);
+      row.candidateAllLoads = row.candidateAllLoads.map(slimLoad);
+    }
     return result;
   },
 };

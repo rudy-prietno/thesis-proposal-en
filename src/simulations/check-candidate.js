@@ -75,7 +75,7 @@ export function mountCheckCandidate(root, ctx) {
     <div class="ckc-main">
       <section class="ckc-view">
         <div class="ckc-meta">
-          <div><span class="label">Vehicle</span><b data-k="vehicle">—</b></div>
+          <div><span class="label">Vehicles with changed routes</span><b data-k="vehicle">—</b></div>
           <div><span class="label">Number of customers</span><b data-k="customers">—</b></div>
           <div class="rdr-iter"><span class="label">Iteration</span><div><button class="btn" data-step="-1" aria-label="Previous iteration">‹</button>
             <b data-k="t">—</b><button class="btn" data-step="1" aria-label="Next iteration">›</button></div></div>
@@ -109,21 +109,25 @@ export function mountCheckCandidate(root, ctx) {
   const draw = (h, loads) => {
     viewer.clear('scene');
     let x = 0; let maxY = 0; let maxZ = 0;
+    const changed = new Set(h.changed);
     for (const load of loads) {
       const visits = load.route.slice(1, -1);
       const order = new Map(visits.map((c, i) => [c, i]));
       const offset = [x, 0, 0];
-      viewer.container('scene', load.vehicle.size, { offset, door: true, label: load.vehicle.id,
+      const kept = !changed.has(load.vehicle.id); // route unchanged: load kept from X_t, drawn faded
+      viewer.container('scene', load.vehicle.size, { offset, door: load.vehicle.size[0] > 1000, label: kept ? `${load.vehicle.id} · kept` : load.vehicle.id,
         color: load.errors.length ? STATUS.fail : 0x17191e });
       for (const p of load.placements) {
-        viewer.box('scene', p.point, p.size, { offset, color: visitColor(order.get(p.item.customer), visits.length) });
+        viewer.box('scene', p.point, p.size, { offset, color: visitColor(order.get(p.item.customer), visits.length),
+          ...(kept ? { opacity: 0.25 } : {}) });
       }
       if (load.failed) {
         const b = load.failed.box.size;
         viewer.box('scene', [load.vehicle.size[0] + 120, 0, 0], b, { offset, color: '#a8322b', opacity: 0.35, edge: STATUS.fail, edgeOpacity: 1 });
         viewer.label('scene', [load.vehicle.size[0] + 120, 0, b[2] + 60], `${load.failed.box.id} cannot be placed`, 'tag', { offset });
       }
-      x += load.vehicle.size[0] + (load.failed ? 900 : 400);
+      // small motorcycle boxes get extra room so their labels do not overlap
+      x += Math.max(load.vehicle.size[0] + (load.failed ? 900 : 400), 2300);
       maxY = Math.max(maxY, load.vehicle.size[1]);
       maxZ = Math.max(maxZ, load.vehicle.size[2]);
     }
@@ -148,15 +152,17 @@ export function mountCheckCandidate(root, ctx) {
     toolbar.setVehicles([...new Set([...usedNow(h.routesBefore), ...usedNow(h.candidateRoutes)])]
       .sort((a, b) => order.get(a) - order.get(b)));
     const focus = vehicleFocus();
-    const loads = focus ? h.candidateLoads.filter((l) => l.vehicle.id === focus) : h.candidateLoads;
+    const all = h.candidateAllLoads ?? h.candidateLoads;
+    const loads = focus ? all.filter((l) => l.vehicle.id === focus) : all;
     draw(h, loads);
     $('note').textContent = !h.candidateLoads.length
       ? 'EP is not run because the candidate failed before the loading check.'
       : focus && !loads.length
-        ? (h.candidateRoutes?.[focus]?.length
-          ? `The route of ${focus} did not change, so its load is not rearranged.`
-          : `${focus} is no longer used in the candidate solution; its customers moved to other vehicles.`)
-        : 'EP rearranges the cardboard boxes on the changed routes without changing their contents. Color: visit sequence.';
+        ? `${focus} is no longer used in the candidate solution; its customers moved to other vehicles.`
+        : focus && !h.changed.includes(focus)
+          ? `The route of ${focus} did not change, so its load is the same as in the current solution (not rearranged).`
+          : 'EP rearranges the cardboard boxes on the changed routes; faded vehicles (· kept) have unchanged routes. '
+            + 'Color: visit sequence.';
 
     const s = statuses(h);
     const failedLoad = h.candidateLoads.find((l) => l.failed);

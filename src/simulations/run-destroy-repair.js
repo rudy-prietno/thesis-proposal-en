@@ -8,9 +8,6 @@ import { RouteMap } from '../widgets/route-map.js';
 import { alnsSession } from './shared-runs.js';
 import { mountAlnsToolbar, vehicleFocus } from './alns-toolbar.js';
 
-const BEFORE = '#5b7fa3';
-const CANDIDATE = '#5f8a68';
-
 const count = (routes) => Object.values(routes).reduce((s, r) => s + r.length, 0);
 const usedIds = (routes) => Object.keys(routes).filter((v) => routes[v].length);
 
@@ -44,9 +41,8 @@ export function mountRunDestroyRepair(root) {
       <span class="rwm-card__num">0${i + 1}</span><b class="rdr-panel__title">${title}</b><span class="rdr-panel__sub">${sub}</span>
       <div class="rdr-map ${cls}"></div>
       <div class="rdr-panel__foot"><b data-k="n${i}">—</b><span data-k="d${i}"></span></div></section>`).join('')}</div>
-    <div class="rdr-legend"><span><i style="background:${BEFORE}"></i>Route before Repair</span>
-      <span><i class="dot dot--out"></i>Removed customer</span><span><i class="dot dot--in"></i>Reinserted customer</span>
-      <span><i style="background:${CANDIDATE}"></i>Candidate route</span></div>
+    <div class="rdr-legend"><span>Line colour = vehicle (see the Vehicles used buttons)</span>
+      <span><i class="dot dot--out"></i>Removed customer</span><span><i class="dot dot--in"></i>Reinserted customer</span></div>
     <div class="rdr-bottom">
       <section><p class="label label--accent">Destroy result</p><b class="rdr-bottom__title">Removed customers</b>
         <div class="rdr-chips" data-k="removed"></div><p class="rdr-note" data-k="destroyNote"></p></section>
@@ -69,7 +65,7 @@ export function mountRunDestroyRepair(root) {
     fleetOrder = new Map(fleet.map((v, i) => [v, i]));
     maps = hosts.map((host, i) => {
       host.innerHTML = '';
-      return new RouteMap(host, instance, fleet, { width: 360, height: 300, pad: 16, color: i === 2 ? CANDIDATE : BEFORE });
+      return new RouteMap(host, instance, fleet, { width: 360, height: 300, pad: 16 }); // one colour per vehicle
     });
     mapsOf = key;
   };
@@ -96,7 +92,7 @@ export function mountRunDestroyRepair(root) {
     const usedBefore = usedIds(h.routesBefore);
     const usedAfter = usedIds(after);
     const byFleet = (a, b) => fleetOrder.get(a) - fleetOrder.get(b);
-    toolbar.setVehicles([...new Set([...usedBefore, ...usedAfter])].sort(byFleet));
+    toolbar.setVehicles([...new Set([...usedBefore, ...usedAfter])].sort(byFleet), (v) => maps[0].color(v));
     // A chosen vehicle: each map shows only its route and the customers it serves before or after this iteration.
     const focus = vehicleFocus();
     const pick = (routes) => (focus ? { [focus]: routes[focus] ?? [] } : routes);

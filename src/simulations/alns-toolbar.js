@@ -2,11 +2,14 @@
 // the "Vehicles used" buttons. The chosen vehicle is shared, so it stays selected between 8.2.4 and 8.2.5;
 // choosing another instance clears it.
 
-import { alnsSession } from './shared-runs.js';
+import { alnsSession, bestIteration } from './shared-runs.js';
 import { mountInstancePicker } from './instance-picker.js';
 
 const VEHICLES = 'Vehicles used';
 const ALL = 'All';
+const BEST = (t, cost) => `Best iteration · t = ${t}${cost ? ` · ${cost}` : ''}`;
+const BEST_TITLE = 'The iteration that produced the best solution X* in 8.2.4; also shown on 8.2.5–8.2.7.';
+const money = (v) => `Rp${Math.round(v).toLocaleString('en-US')}`;
 
 const shared = { vehicle: null, instance: null, listeners: new Set() };
 
@@ -27,10 +30,22 @@ export function mountAlnsToolbar(root, { onVehicle = null } = {}) {
   const bar = document.createElement('div');
   bar.className = 'alns-bar';
   bar.innerHTML = `<div class="alns-bar__inst"></div>${onVehicle ? `<div class="alns-bar__veh">
-    <span class="label">${VEHICLES}</span><div class="alns-bar__btns"></div></div>` : ''}`;
+    <span class="label">${VEHICLES}</span><div class="alns-bar__btns"></div></div>` : ''}
+    <button class="btn alns-bar__best" title="${BEST_TITLE}" hidden></button>`;
   root.firstElementChild.prepend(bar);
   const offPick = mountInstancePicker(root, { host: bar.querySelector('.alns-bar__inst') });
   const btns = bar.querySelector('.alns-bar__btns');
+  const best = bar.querySelector('.alns-bar__best');
+  const syncBest = (session) => {
+    best.hidden = !session.run;
+    if (!session.run) return;
+    const t = bestIteration(session.run);
+    best.textContent = BEST(t, session.run.history[t]?.score === 5 ? money(session.run.history[t].candidateCost) : '');
+    best.classList.toggle('is-on', session.iteration === t);
+  };
+  best.addEventListener('click', () => alnsSession.run && alnsSession.setIteration(bestIteration(alnsSession.run)));
+  const offBest = alnsSession.subscribe(syncBest);
+  syncBest(alnsSession);
   let ids = [];
   let colorOf = null;
 
@@ -56,6 +71,6 @@ export function mountAlnsToolbar(root, { onVehicle = null } = {}) {
       colorOf = colors;
       paint();
     },
-    dispose() { shared.listeners.delete(listener); offPick(); bar.remove(); },
+    dispose() { shared.listeners.delete(listener); offBest(); offPick(); bar.remove(); },
   };
 }

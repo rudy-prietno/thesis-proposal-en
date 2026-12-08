@@ -273,6 +273,8 @@
 .alns-bar__veh { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .alns-bar__veh > .label { margin: 0 6px 0 0; white-space: nowrap; }
 .alns-bar__btns { display: flex; flex-wrap: wrap; gap: 5px; }
+.alns-bar__best { margin-left: auto; font-size: 12px; padding: 4px 10px; white-space: nowrap; }
+.alns-bar__best.is-on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 
 /* The toolbar is an extra first grid row on those slides. */
 .rdr:has(> .alns-bar) { grid-template-rows: auto auto auto 1fr auto auto; }
@@ -289,3 +291,7 @@
 .awa-chart > div { display: flex; flex-direction: column; height: 100%; }
 .awa-chart > div > svg { flex: 1 1 0; min-height: 0; height: auto; }
 .awa-chart > div > .view-legend { flex: none; }
+.eva-chart { display: flex; flex-direction: column; overflow: hidden; }
+.eva-chart > div { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
+.eva-chart > div > svg { flex: 1 1 0; min-height: 0; height: auto; }
+.eva-chart > div > .view-legend { flex: none; }

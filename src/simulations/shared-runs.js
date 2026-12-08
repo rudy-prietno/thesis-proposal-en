@@ -42,7 +42,7 @@ export const alnsSession = {
     const promise = runs.get(key).then((run) => {
       if (this.promise !== promise) return run;
       this.run = run;
-      this.iteration = firstInteresting(run);
+      this.iteration = bestIteration(run);
       this.emit();
       return run;
     });
@@ -76,8 +76,8 @@ export const alnsSession = {
   },
 };
 
-/** Open on the first iteration that improves X* (falls back to t = 0). */
-function firstInteresting(run) {
-  const t = run.history.findIndex((h) => h.score === 5);
+/** The iteration that produced the final best solution X* (last score 5; t = 0 when X0 was never improved). */
+export function bestIteration(run) {
+  const t = run.history.findLastIndex((h) => h.score === 5);
   return t >= 0 ? t : 0;
 }
