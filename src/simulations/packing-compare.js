@@ -12,7 +12,7 @@ const SETTING = {
   'first-wall': { title: 'Wall-building', key: '(z, x, y)', short: 'wall' },
   'first-layer': { title: 'Layer-building', key: '(y, x, z)', short: 'layer' },
   'first-column': { title: 'Column-building', key: '(x, y, z)', short: 'column' },
-  'best-wall': { title: 'Best Fit Decreasing', key: 'empty → arrangement → (z, x, y)', short: 'BF' },
+  'best-wall': { title: 'Best Fit', key: 'empty → arrangement → (z, x, y)', short: 'BF' },
 };
 
 /** "wall", "wall and layer", "wall, layer, and column" */

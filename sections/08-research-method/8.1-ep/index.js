@@ -1,4 +1,4 @@
-// 8.1 Extreme Point (EP) — the FFD / BF overview, then the feasibility check items (Bab III §3.3.3).
+// 8.1 Extreme Point (EP) — the FF / BF overview, then the feasibility check items (Bab III §3.3.3).
 import { m } from '../../../src/deck/markup.js';
 
 // ------------------------------------------- feasibility check illustrations
@@ -45,7 +45,7 @@ export default {
         <div class="ep-branch" aria-hidden="true"><i></i><i></i></div>
         <div class="ep-cards">
           <div class="ep-card">
-            <h3>First Fit Decreasing</h3>
+            <h3>First Fit (FF)</h3>
             <p>Products are sorted (non-fragile first, then largest volume) and then placed at the <b>first</b> feasible candidate position found.</p>
             <p class="label label--accent">Point-checking priority</p>
             <dl class="ep-keys">
@@ -55,7 +55,7 @@ export default {
             </dl>
           </div>
           <div class="ep-card">
-            <h3>Best Fit Decreasing</h3>
+            <h3>Best Fit (BF)</h3>
             <p>All feasible candidate positions and orientations are evaluated to determine the <b>best</b> placement position.</p>
             <p class="label label--accent">Position selection criterion</p>
             <div class="ep-criteria"><b>Efficiency of packing space utilization</b>
@@ -64,8 +64,8 @@ export default {
         </div>
         <div class="ep-diff">
           <p class="label label--accent">Key difference</p>
-          <div><h3>First Fit Decreasing</h3><p>Stops at the first feasible placement candidate.</p></div>
-          <div><h3>Best Fit Decreasing</h3><p>Compares all feasible placement candidates.</p></div>
+          <div><h3>First Fit (FF)</h3><p>Stops at the first feasible placement candidate.</p></div>
+          <div><h3>Best Fit (BF)</h3><p>Compares all feasible placement candidates.</p></div>
         </div>`,
     },
     {

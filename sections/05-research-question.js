@@ -36,8 +36,8 @@ export default {
     body: () => `<p class="rq-main">How can the total pharmaceutical distribution cost be minimized while satisfying packing, three-dimensional loading, and routing constraints?</p>
       <div class="rq-cards">
         ${card({ tag: 'RQ1 · Stage 1', art: openCarton(), title: 'Product packing',
-          question: 'How does the EP configuration affect the number of cardboard boxes and their volume utilization for pharmaceutical orders?',
-          method: 'EP with <i>First Fit Decreasing</i> (FFD) and <i>Best Fit Decreasing</i> (BFD)', measure: 'Number of cardboard boxes and cardboard volume utilization' })}
+          question: 'How does the way products are placed affect the number of cardboard boxes and their volume utilization?',
+          method: 'EP with <i>First Fit</i> (FF) and <i>Best Fit</i> (BF)', measure: 'Number of cardboard boxes and cardboard volume utilization' })}
         ${card({ tag: 'RQ2 · Stage 2', art: boxTruck(), title: 'Loading and routing',
           question: 'How can the vehicles and routes with the lowest cost found be determined while satisfying all constraints?',
           method: 'EP-based construction + ALNS', measure: 'Total cost, feasibility, and cargo space utilization' })}

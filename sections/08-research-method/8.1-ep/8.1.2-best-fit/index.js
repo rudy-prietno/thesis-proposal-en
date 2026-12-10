@@ -12,7 +12,7 @@ const num = (v) => v.toLocaleString('en-US');
 const vol = ([l, w, h]) => l * w * h;
 
 // ------------------------------------------------------------------ example (cm, length × width × height)
-// An order without cold products, so G_c = {AMB-M, AMB-T, AMB-S}; every new carton opens as AMB-M, the largest type
+// An order without cold products, so G_c = the whole catalog; every new carton opens as AMB-M, the largest type
 // in G_c that holds the product. Best Fit then chooses among the cartons that are already open.
 const CARTON = { type: 'AMB-M', size: [35, 30, 23] };
 const NEW = [10, 10, 6]; // square base, so 0° and 90° give the same size
@@ -84,19 +84,19 @@ function stepTable(columns, rows, total, bestIndex) {
 }
 
 /**
- * The five carton types of the research catalog (inner size in cm), AMB first, then COLD, each by decreasing inner
- * volume, which is also the order in which a new carton is tried. The order here has no cold product, so only AMB
- * types are allowed and the carton that opens is AMB-M.
+ * The five carton types of the research catalog (inner size in cm), by decreasing inner volume as the engine tries
+ * them (ties by id). The order here has no cold product, so G_c is the whole catalog (proposal p. 20, 31); AMB-M
+ * (24.15 L) is the largest that holds the product, so it opens. COLD types are allowed but not chosen.
  */
 const catalogTable = () => {
   const types = [...instance.cardboards]
     .map((c) => ({ id: c.id, cold: Boolean(c.reefer), size: [c.L, c.W, c.H].map((v) => v / 10) }))
-    .sort((x, y) => Number(x.cold) - Number(y.cold) || vol(y.size) - vol(x.size));
-  const cls = (t) => (t.id === CARTON.type ? 'is-best' : t.cold ? 'is-off' : '');
+    .sort((x, y) => vol(y.size) - vol(x.size) || x.id.localeCompare(y.id));
+  const cls = (t) => (t.id === CARTON.type ? 'is-best' : '');
   return `<table class="bf-cat"><thead><tr><th>Cardboard catalog</th>${types.map((t) => `<th class="${cls(t)}">${t.id}</th>`).join('')}</tr></thead>
     <tbody><tr><th scope="row">Inner size (cm)</th>${types.map((t) => `<td class="${cls(t)}">${t.size.join('×')}</td>`).join('')}</tr>
       <tr><th scope="row">Inner volume (L)</th>${types.map((t) => `<td class="${cls(t)}">${(vol(t.size) / 1000).toLocaleString('en-US')}</td>`).join('')}</tr>
-      <tr><th scope="row">This order</th>${types.map((t) => `<td class="${cls(t)}">${t.cold ? 'not allowed' : t.id === CARTON.type ? 'opened' : 'allowed'}</td>`).join('')}</tr></tbody></table>`;
+      <tr><th scope="row">This order</th>${types.map((t) => `<td class="${cls(t)}">${t.id === CARTON.type ? 'opened' : 'allowed'}</td>`).join('')}</tr></tbody></table>`;
 };
 
 function exampleSlide() {
@@ -146,8 +146,8 @@ function exampleSlide() {
   const [blue, tan] = BOXES;
   return `<div class="bf-case">
       <div class="bf-case__top"><div>${figure()}${catalogTable()}
-          <p class="bf-cat__note">${lines('The order has no cold products, so only AMB types may be used.',
-            `A new cardboard box is opened with the largest type that can hold the product, namely ${CARTON.type}.`)}</p></div>
+          <p class="bf-cat__note">${lines('The order has no cold products: every type is allowed, AMB or COLD.',
+            `A new cardboard box is opened with the largest inner volume that can hold the product, namely ${CARTON.type}.`)}</p></div>
         <dl class="bf-facts">
           <dt>Product order</dt><dd>${lines('Decreasing volume:',
             `${blue.name} ${times(blue.content)} → ${tan.name} ${times(tan.content)} → new product ${times(NEW)}.`)}</dd>
@@ -169,10 +169,10 @@ const question = (title, text, formula) =>
 
 export default {
   number: '8.1.2',
-  title: 'Best Fit Decreasing',
+  title: 'Best Fit (BF)',
   slides: [{
     subtitle: 'scoring function',
-    body: () => `<p class="lead" style="max-width:none;font-size:23px;margin-bottom:18px">First Fit takes the <b>first</b> feasible position. Best Fit Decreasing evaluates <b>all</b> feasible positions in all open cardboard boxes
+    body: () => `<p class="lead" style="max-width:none;font-size:23px;margin-bottom:18px">First Fit takes the <b>first</b> feasible position. Best Fit evaluates <b>all</b> feasible positions in all open cardboard boxes
         and then selects the best one using the following three questions, checked in order.</p>
       <div class="cols bf-layout">
         <ol class="ffd-steps bf-questions">

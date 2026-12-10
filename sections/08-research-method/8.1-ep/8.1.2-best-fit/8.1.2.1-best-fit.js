@@ -4,7 +4,7 @@ import { mountPackingCompare } from '../../../../src/simulations/packing-compare
 
 export default {
   number: '8.1.2.1',
-  title: 'Best Fit Decreasing',
+  title: 'Best Fit (BF)',
   slides: [
     {
       subtitle: 'all feasible candidates are evaluated',

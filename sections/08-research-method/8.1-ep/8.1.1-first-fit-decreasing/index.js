@@ -1,11 +1,11 @@
-// 8.1.1 First Fit Decreasing — ordering, first-fit selection and the three point-priority rules,
+// 8.1.1 First Fit (FF) — ordering, first-fit selection and the three point-priority rules,
 // plus a side-by-side comparison of the three FF modes.
 import { tex } from '../../../../src/deck/markup.js';
 import { fillRuleArt } from '../../../../src/deck/illustrations.js';
 import { mountPackingCompare } from '../../../../src/simulations/packing-compare.js';
 
 const NUMBER = '8.1.1';
-const TITLE = 'First Fit Decreasing';
+const TITLE = 'First Fit (FF)';
 
 const numbered = (items) => `<ol class="ffd-steps">${items.map(([title, text]) =>
   `<li><b>${title}</b><span>${text}</span></li>`).join('')}</ol>`;
@@ -22,7 +22,7 @@ export default {
     body: () => `<p class="lead" style="max-width:none;font-size:22px;margin-bottom:14px">Pharmaceutical products are sorted by packing priority and then placed at the first position and orientation that satisfy all constraints.</p>
       <div class="ffd">
         <div>
-          <p class="label label--accent">Decreasing — product sorting</p>
+          <p class="label label--accent">Product sorting</p>
           ${numbered([
             ['Fragility priority', 'Non-fragile products are processed first, followed by fragile products.'],
             ['Volume priority', 'Within the same fragility group, products are sorted from largest to smallest volume.'],
@@ -53,7 +53,7 @@ export default {
           ${ruleCard('column', 'Column-building', '(x, y, z)', 'Prioritizes the point with the smallest x coordinate, then y and z.')}
           <p class="label label--accent ffd-rule-top">Cardboard type selection</p>
           <ul class="ffd-carton">
-            <li><b>Catalog ${tex('G_c')}:</b> if there is a refrigerated product, all of the customer's products are packed in COLD-S or COLD-M; otherwise, only in AMB-S, AMB-M, or AMB-T.</li>
+            <li><b>Catalog ${tex('G_c')}:</b> if there is a refrigerated product, all of the customer's products are packed in COLD-S or COLD-M; otherwise, the category is not restricted (AMB or COLD).</li>
             <li><b>New cardboard box:</b> the first type in ${tex('G_c')}, starting from the largest inner volume, that can hold the product at (0, 0, 0).</li>
             <li><b>Recursion ${tex('\\eta')}:</b> a cardboard box whose utilization is below ${tex('\\eta')} is repacked with a smaller type from ${tex('G_c')}.</li>
           </ul>

@@ -28,7 +28,7 @@ const matrix = table(
     ['Wei et al. (2014)', N, `${Y}<sup>a</sup>`, D, `${Y}<sup>b</sup>`, N, Y],
     ['Meliani et al. (2022)', N, Y, D, Y, D, Y],
     ['Tsao et al. (2024)', Y, N, N, N, D, N],
-    ['Liu et al. (2024)', Y, `${Y}<sup>c</sup>`, N, D, D, Y],
+    ['Liu et al. (2024)', `${Y}<sup>c</sup>`, `${Y}<sup>d</sup>`, N, D, D, Y],
     ['<b>This study</b>', Y, Y, Y, Y, Y, Y],
   ],
   { className: 'table table--compact' },
@@ -54,7 +54,8 @@ export default {
             <dt>${D}</dt><dd>not a focus</dd>
             <dt><sup>a</sup></dt><dd>75% support ratio; different fragility rule</dd>
             <dt><sup>b</sup></dt><dd>number of vehicles per type not limited</dd>
-            <dt><sup>c</sup></dt><dd>pallets to trucks; no LIFO or stability</dd>
+            <dt><sup>c</sup></dt><dd>packing boxes → pallets, not products → cardboard boxes</dd>
+            <dt><sup>d</sup></dt><dd>pallets to trucks; no LIFO or stability</dd>
           </dl></div>
         <div>
           <p class="label">Gap statement</p>

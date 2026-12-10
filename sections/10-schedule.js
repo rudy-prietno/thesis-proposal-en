@@ -14,17 +14,17 @@ const short = (t) => { const x = new Date(t); return `${x.getUTCDate()} ${MONTHS
 
 // [kegiatan, target terukur, awal, akhir, ujian?]
 const ROWS = [
-  ['Literature review and proposal preparation', "Proposal drafted, revised according to the supervisors' feedback, and registered no later than 3 Dec 2026.",
+  ['Literature review and proposal preparation', "Proposal drafted, discussed with and revised according to the supervisors' feedback, then registered no later than 3 Dec 2026.",
     d(2026, 10, 27), d(2026, 11, 24)],
   ['Data acquisition and implementation', '210 instances generated and validated; EP, ALNS, and 3D load-checking code verified.',
     d(2026, 11, 25), d(2026, 12, 8)],
   ['Proposal examination', 'Proposal presented and approved by the examiners.', d(2026, 12, 7), d(2026, 12, 11), 'now'],
-  ['Testing and analysis', 'Parameter selection (540 ALNS runs), Layer 0 packing on 135 instances, and 3,600 routing replications on 45 instances completed and analyzed; seminar registered no later than 17 Dec 2026.',
+  ['Testing and analysis', 'Parameter selection (3,600 ALNS runs), packing of 12 configurations on 135 instances, and the two-group comparison (3,600 ALNS replications on a subset of 45 instances) completed and analyzed; seminar registered no later than 17 Dec 2026.',
     d(2026, 12, 7), d(2026, 12, 17)],
   ['Thesis seminar', 'Research results presented to three faculty assessors.', d(2026, 12, 21), d(2026, 12, 23), 'exam'],
   ['Thesis manuscript preparation', 'Manuscript revised according to seminar feedback, approved by the supervisors, and registered no later than 7 Jan 2027.',
     d(2026, 12, 24), d(2027, 1, 7)],
-  ['Thesis defense', 'Thesis successfully defended before the examination board.', d(2027, 1, 11), d(2027, 1, 15), 'exam'],
+  ['Thesis defense', 'Thesis report successfully defended before the examination board.', d(2027, 1, 11), d(2027, 1, 15), 'exam'],
 ];
 
 // Month bands and week ticks of the timeline header.
@@ -62,8 +62,6 @@ export default {
       <div class="jp-foot">
         <span class="jp-key"><i class="jp-bar"></i>Research activity</span>
         <span class="jp-key"><i class="jp-bar jp-bar--exam"></i>Examination period</span>
-        <span class="jp-note">Examination dates are examination-period ranges; the actual dates are set by the study program.
-          If the thesis seminar moves to 11–15 Jan 2027, the thesis defense moves to 25–29 Jan 2027.</span>
       </div>
     </div>`,
   }],
